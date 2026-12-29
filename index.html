@@ -2446,24 +2446,32 @@
     .district-pills {
       order: 3;
       width: 100% !important;
-      display: flex !important;
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       gap: 6px !important;
-      flex-wrap: nowrap !important;
+      padding: 0 8px !important;
+      box-sizing: border-box !important;
     }
     .status-pill {
-      flex: 1 1 0 !important;
       min-width: 0 !important;
+      width: 100% !important;
       height: 32px !important;
-      padding: 0 6px !important;
+      padding: 5px 6px !important;
       border: none !important;
       border-radius: 12px !important;
       background: rgba(16, 185, 129, 0.12) !important;
       color: #d1fae5 !important;
-      font-size: 10.5px !important;
+      font-size: 11px !important;
       font-weight: 600 !important;
       box-shadow: none !important;
+      display: inline-flex !important;
+      align-items: center !important;
       justify-content: center !important;
+      white-space: nowrap !important;
       overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      text-align: center !important;
+      box-sizing: border-box !important;
       animation: none !important;
     }
     .status-pill > span:nth-child(2) {
@@ -3232,9 +3240,9 @@
       const USER_POLL_INTERVAL_KEY = 'radar_poll_interval_v1';
       const USER_SOUND_KEY = 'radar_sound_enabled_v1';
       const USER_NOTIF_PREFS_KEY = 'radar_notif_prefs_v1';
-      const APP_VERSION = "3.0.3";
+      const APP_VERSION = "3.0.4";
       const NATIVE_APP_VERSION = "2.7.0";
-      const LIVE_BUILD = 302;
+      const LIVE_BUILD = 303;
       const OTA_DISMISSED_KEY = 'radar_dismissed_ota_version_v1';
       const LIVE_DISMISSED_BUILD_KEY = 'radar_dismissed_live_build_v1';
       const OTA_VERSION_URL = "https://raw.githubusercontent.com/Macksgdpslolz/abinsk-krymsk-radar/main/version.json";
@@ -7843,8 +7851,12 @@
         const isMissileThreat = anyThreat && (isCruiseMissile || (categories.includes('missile') && RX_STEP1_MISSILE.test(norm)));
         const hasRedAlarmWord = anyThreat && cyRx('тревог[аиуе]').test(norm) && !cyRx('отбо[яй]\\s+тревог[а-я]*|тревог[аи]\\s+(?:по\\s+бпла\\s+)?сохраня[а-я]*').test(norm);
         const isDirect = !isDowngradeToWatch && (isSirenOffNotClear || (anyThreat && (RX_STEP2_DIRECT.test(norm) || hasRedAlarmWord)));
-        const isApproach = !isDowngradeToWatch && anyThreat && (vectors.some((v) => !v.isTransitAway) || RX_STEP5_APPROACH.test(norm));
-        const isAdvisory = isDowngradeToWatch || (anyThreat && RX_STEP6_ADVISORY.test(norm));
+        const hasExplicitMoveOrFix = cyRx('на\s+подл[её]т[а-я]*|подл[её]т[а-я]*|движени[ея]\s+(?:бпла|цел[а-я]*|дрон[а-я]*)|курс[а-я]*\s+на|курс\s+(?:бпла|цел[а-я]*)|в\s+сторон[уе]|в\s+направлени[ияе]|прол[её]т[а-я]*|фиксаци[ияюе][а-я]*|фиксиру[а-я]*|круж[а-я]*|над\s+город[а-я]*|далее\s+на|с\s+мор[яе]\s+на').test(norm);
+        const hasAdvisoryPhrase = RX_STEP6_ADVISORY.test(norm) || cyRx('внимани[ея]\s+по\s+бпла').test(norm);
+        const isPlainAdvisoryOnly = hasAdvisoryPhrase && !hasExplicitMoveOrFix;
+        const hasConfirmedApproachVec = vectors.some((v) => !v.isTransitAway && !v.isForecast);
+        const isApproach = !isDowngradeToWatch && !isPlainAdvisoryOnly && anyThreat && (hasConfirmedApproachVec || RX_STEP5_APPROACH.test(norm));
+        const isAdvisory = isDowngradeToWatch || (anyThreat && hasAdvisoryPhrase);
 
         // FPV-дрон: жёстко фиксируем локальный радиус 5 км (5000 м)
         if (isFpv && anyThreat) {
@@ -9776,6 +9788,11 @@
         } else if (ev.isWatchPending || ev.semanticLevel === 'watch_pending') {
           statusText = '⏳ ОЖИДАНИЕ РЕЖИМА (Угрозы в районе сейчас нет)';
           statusColor = '#fde047';
+        } else if (ev.semanticLevel === 'advisory') {
+          statusText = ev.bucket === 'active'
+            ? '⚠️ РЕЖИМ БЕСПИЛОТНОЙ ОПАСНОСТИ'
+            : 'НЕДАВНИЙ РЕЖИМ ОПАСНОСТИ (35–60 мин)';
+          statusColor = '#eab308';
         } else {
           statusText = ev.bucket === 'active'
             ? 'АКТИВНАЯ УГРОЗА (0–35 мин)'
@@ -9905,7 +9922,7 @@
             const prev = areaAlerts.get(d);
             const isPrio = Array.isArray(ev.priorityDistricts) && ev.priorityDistricts.includes(d);
             if (!prev || (prev.ev.bucket === 'cooling' && ev.bucket === 'active') || (isPrio && !prev.priority)) {
-              areaAlerts.set(d, { ev, radius: ev.circleRadius[d] || DISTRICT_META[d].radius, center: DISTRICT_META[d].center, label: DISTRICT_META[d].short + ' (зона)', title: DISTRICT_META[d].name + ' (весь район)', priority: isPrio });
+              areaAlerts.set(d, { ev, radius: ev.circleRadius[d] || DISTRICT_META[d].radius, center: DISTRICT_META[d].center, label: (d === 'abinsk' ? 'Абинский р-н' : (d === 'krymsk' ? 'Крымский р-н' : (d === 'novoross' ? 'Новороссийск' : DISTRICT_META[d].short))), title: (d === 'abinsk' ? 'Абинский р-н' : (d === 'krymsk' ? 'Крымский р-н' : (d === 'novoross' ? 'Новороссийск' : DISTRICT_META[d].name))), priority: isPrio });
             }
           }
 
@@ -10362,13 +10379,13 @@
           const center = item.center || (DISTRICT_META[d] && DISTRICT_META[d].center);
           if (!center) continue;
           const areaTitle = item.title || ((DISTRICT_META[d] ? DISTRICT_META[d].name : d) + ' (общая зона)');
-          const areaLabel = item.label || ((DISTRICT_META[d] ? DISTRICT_META[d].short : d) + ' (зона)');
+          const areaLabel = item.label || (d === 'abinsk' ? 'Абинский р-н' : (d === 'krymsk' ? 'Крымский р-н' : (d === 'novoross' ? 'Новороссийск' : (DISTRICT_META[d] ? DISTRICT_META[d].short : d))));
 
           const areaTargetGrp = (!isPrio && (isCooling || isAdvisory)) && state.advisoryLayerGroup ? state.advisoryLayerGroup : state.threatLayerGroup;
           const isWatchPend = ev.semanticLevel === 'watch_pending' || !!ev.isWatchPending;
           const isRedZone = isPrio || isFpv || ev.semanticLevel === 'missile' || ev.semanticLevel === 'direct' || ev.semanticLevel === 'sea_drone';
           const isOrangeZone = !isRedZone && (isApproach || ev.semanticLevel === 'pvo' || ev.semanticLevel === 'siren' || ev.semanticLevel === 'siren_info');
-          const zoneColor = isRedZone ? '#EF4444' : (isOrangeZone ? '#F97316' : '#F59E0B');
+          const zoneColor = isRedZone ? '#EF4444' : (isOrangeZone ? '#F97316' : '#EAB308');
           const zoneLineOpacity = isWatchPend ? 0.25 : (isRedZone ? 0.65 : (isOrangeZone ? 0.55 : 0.45));
           const zoneFillOpacity = isWatchPend ? 0.05 : (isRedZone ? 0.22 : (isOrangeZone ? 0.16 : 0.11));
           const polyRing = DISTRICT_POLYGONS[d] || null;
@@ -10888,7 +10905,7 @@
               break;
             case 'advisory':
               pill.classList.add('amber');
-              lbl.textContent = det.downgradeToWatch ? `Режим${note}` : `Опасн.${note}`;
+              lbl.textContent = det.downgradeToWatch ? `Режим${note}` : 'Опасность';
               break;
             case 'cooling':
               pill.classList.add('amber');
