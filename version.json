@@ -1,10 +1,10 @@
 {
-    "liveBuild":  270,
-    "versionName":  "2.7.0",
-    "version":  "2.7.0",
+    "liveBuild":  271,
+    "versionName":  "2.7.1",
+    "version":  "2.7.1",
     "nativeVersion":  "2.7.0",
     "apkUrl":  "https://github.com/Macksgdpslolz/abinsk-krymsk-radar/releases/download/v2.7.0/Abinsk-Krymsk-Radar.apk",
     "releaseUrl":  "https://github.com/Macksgdpslolz/abinsk-krymsk-radar/releases/tag/v2.7.0",
-    "notes":  "• Мгновенные обновления без переустановки APK (Live Hot-Update) с полным сохранением прав Capacitor, оффлайн-работы (setServerBasePath) и аварийным откатом в Настройках\n• Красивая всплывающая карточка обновления со списком «Что нового», кнопками ✕ / «Позже» (запоминание dismissedBuild) и фоновой проверкой раз в 10 мин\n• Включены правки v2.6.7: убраны таблички ETA над линиями путей, кластеры «5+» только на zoom \u003c= 9, защита от ложного срабатывания на крымское Первомайское\n• Добавлен скрипт push-live.bat для публикации правок index.html за 3 секунды без Gradle",
-    "updatedAt":  "2026-12-29T21:31:07.3451773Z"
+    "notes":  "• Отключена группировка меток 5+ при отдалении карты\n• Общая ракетная опасность по краю больше не закрашивает Абинск, Крымск и Новороссийск красным без прямой угрозы району",
+    "updatedAt":  "2026-12-29T21:45:34.4800166Z"
 }
