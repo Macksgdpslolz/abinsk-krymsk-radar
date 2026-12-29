@@ -2495,30 +2495,59 @@
       border-radius: 14px !important;
     }
 
-    /* Правая панель карты: чистые круглые кнопки-иконки 38x38px */
+    /* Правая панель карты: круглые кнопки 36x36px с аккуратными подписями снизу */
     .map-quick-tools {
-      top: 12px !important;
-      right: 10px !important;
+      top: 10px !important;
+      right: 6px !important;
       gap: 7px !important;
       flex-direction: column !important;
-      align-items: flex-end !important;
+      align-items: center !important;
     }
+    .map-tool-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .map-tool-item:hover .map-chip-btn { background: #243049 !important; }
+    .map-tool-item:active .map-chip-btn { transform: scale(0.95); }
     .map-chip-btn {
-      width: 38px !important;
-      height: 38px !important;
+      width: 36px !important;
+      height: 36px !important;
       padding: 0 !important;
       border: none !important;
       border-radius: 50% !important;
-      background: rgba(15, 23, 42, 0.88) !important;
+      background: rgba(15, 23, 42, 0.9) !important;
       color: #f1f5f9 !important;
       font-size: 16px !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
       box-shadow: none !important;
+      flex-shrink: 0 !important;
     }
     .map-chip-btn:hover { background: #243049 !important; }
+    .map-chip-btn.active {
+      background: #0e2a3e !important;
+      color: #bae6fd !important;
+      box-shadow: inset 0 0 0 1.5px rgba(56, 189, 248, 0.7) !important;
+    }
     .map-chip-btn > span:nth-child(2) { display: none !important; }
+    .map-tool-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(9, 13, 22, 0.78);
+      padding: 1px 5px;
+      border-radius: 6px;
+      white-space: nowrap;
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+    }
 
     /* Легенда скрыта по умолчанию, открывается по кнопке ❔ */
     #btn-timelapse-open { display: none !important; }
@@ -2798,32 +2827,50 @@
 
         <!-- Быстрые переключатели на карте -->
         <div class="map-quick-tools">
-          <button type="button" class="map-chip-btn" id="btn-layer-toggle" title="Переключить слой Google Радар / Гибрид (спутник с подписями)">
-            <span id="layer-icon">🛰</span>
-            <span id="layer-label">Гибрид (спутник)</span>
-          </button>
-          <button type="button" class="map-chip-btn" id="btn-focus-ak" title="Крупный план: Абинск и Крымск (zoom 11)">
-            <span>🎯</span>
-            <span>Фокус: Абинск–Крымск</span>
-          </button>
-          <button type="button" class="map-chip-btn" id="btn-home-view" title="Общий обзор ТВД (Тамань — Темрюк — Славянск — Новороссийск — Холмская)">
-            <span>◎</span>
-            <span>Обзор</span>
-          </button>
-          <button type="button" class="map-chip-btn" id="btn-ref-toggle" title="Показать/скрыть опорные точки базы">
-            <span>•</span>
-            <span id="ref-toggle-label">Точки (200)</span>
-          </button>
-          <button type="button" class="map-chip-btn" id="btn-layer-filter" title="Показать/скрыть слои на карте">
-            <span>🎛</span>
-            <span>Фильтр карты</span>
-          </button>
-          <button type="button" class="map-chip-btn" id="btn-timelapse-round" title="Таймлапс — повтор волны">
-            <span>⏪</span>
-          </button>
-          <button type="button" class="map-chip-btn" id="btn-targets-info" title="Легенда цветов и справочник типов целей">
-            <span>❔</span>
-          </button>
+          <div class="map-tool-item" title="Крупный план: Абинск и Крымск (zoom 11)">
+            <button type="button" class="map-chip-btn" id="btn-focus-ak" aria-label="Фокус: Абинск–Крымск">
+              <span>🎯</span>
+            </button>
+            <label class="map-tool-label" for="btn-focus-ak">Фокус</label>
+          </div>
+          <div class="map-tool-item" title="Общий обзор ТВД (Тамань — Темрюк — Славянск — Новороссийск — Холмская)">
+            <button type="button" class="map-chip-btn" id="btn-home-view" aria-label="Обзор">
+              <span>🌐</span>
+            </button>
+            <label class="map-tool-label" for="btn-home-view">Обзор</label>
+          </div>
+          <div class="map-tool-item" title="Показать/скрыть слои на карте">
+            <button type="button" class="map-chip-btn" id="btn-layer-filter" aria-label="Фильтр карты">
+              <span>🎛</span>
+            </button>
+            <label class="map-tool-label" for="btn-layer-filter">Фильтр</label>
+          </div>
+          <div class="map-tool-item" title="Переключить слой Google Радар / Гибрид (спутник с подписями)">
+            <button type="button" class="map-chip-btn" id="btn-layer-toggle" aria-label="Слои карты">
+              <span id="layer-icon">🗺</span>
+              <span id="layer-label">Гибрид (спутник)</span>
+            </button>
+            <label class="map-tool-label" for="btn-layer-toggle">Слои</label>
+          </div>
+          <div class="map-tool-item" title="Таймлапс — повтор волны">
+            <button type="button" class="map-chip-btn" id="btn-timelapse-round" aria-label="Таймлапс">
+              <span>⏪</span>
+            </button>
+            <label class="map-tool-label" for="btn-timelapse-round">Таймлапс</label>
+          </div>
+          <div class="map-tool-item" title="Легенда цветов и справочник типов целей">
+            <button type="button" class="map-chip-btn" id="btn-targets-info" aria-label="Справка">
+              <span>❔</span>
+            </button>
+            <label class="map-tool-label" for="btn-targets-info">Справка</label>
+          </div>
+          <div class="map-tool-item" title="Показать/скрыть опорные точки базы">
+            <button type="button" class="map-chip-btn" id="btn-ref-toggle" aria-label="Опорные точки">
+              <span>•</span>
+              <span id="ref-toggle-label">Точки (200)</span>
+            </button>
+            <label class="map-tool-label" for="btn-ref-toggle">Точки</label>
+          </div>
         </div>
 
         <!-- Легенда и кнопка Таймлапса -->
@@ -3169,9 +3216,9 @@
       const USER_POLL_INTERVAL_KEY = 'radar_poll_interval_v1';
       const USER_SOUND_KEY = 'radar_sound_enabled_v1';
       const USER_NOTIF_PREFS_KEY = 'radar_notif_prefs_v1';
-      const APP_VERSION = "3.0.0";
+      const APP_VERSION = "3.0.2";
       const NATIVE_APP_VERSION = "2.7.0";
-      const LIVE_BUILD = 300;
+      const LIVE_BUILD = 301;
       const OTA_DISMISSED_KEY = 'radar_dismissed_ota_version_v1';
       const LIVE_DISMISSED_BUILD_KEY = 'radar_dismissed_live_build_v1';
       const OTA_VERSION_URL = "https://raw.githubusercontent.com/Macksgdpslolz/abinsk-krymsk-radar/main/version.json";
