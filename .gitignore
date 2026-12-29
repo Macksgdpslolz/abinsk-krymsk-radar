@@ -1,0 +1,12 @@
+node_modules/
+.gradle/
+build/
+node/
+node20/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.apk.bak
+.DS_Store
+Thumbs.db
