@@ -1285,20 +1285,56 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 950;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(136, 19, 55, 0.92);
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(136, 19, 55, 0.94);
       border: 1.5px solid #fb7185;
       color: #fff1f2;
       font-size: 11.5px;
       font-weight: 800;
-      white-space: nowrap;
+      line-height: 1.25;
+      text-align: center;
+      white-space: normal;
+      word-break: break-word;
+      width: max-content;
       max-width: calc(100% - 24px);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
+      pointer-events: auto;
     }
-    .krai-missile-banner.visible { display: inline-flex; align-items: center; gap: 6px; }
+    .krai-missile-banner.visible { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .krai-missile-close {
+      background: transparent;
+      border: 0;
+      color: #fecdd3;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+    .forecast-spoiler {
+      width: 100%;
+      margin-top: 3px;
+    }
+    .forecast-spoiler summary {
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      list-style: none;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px dashed #475569;
+      display: inline-block;
+    }
+    .forecast-spoiler summary::-webkit-details-marker { display: none; }
+    .forecast-spoiler-body {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
     .launch-hud-banner:hover { background: rgba(30, 41, 59, 0.96); border-color: #d1d5db; }
     .launch-marker-wrap {
       background: transparent !important;
@@ -2454,7 +2490,7 @@
       <section class="map-wrap" id="map-wrap">
         <div id="map" class="map-mode-radar" role="region" aria-label="Тактическая карта Абинского и Крымского районов"></div>
         <div class="radar-hud-overlay" aria-hidden="true"></div>
-        <div class="krai-missile-banner" id="krai-missile-banner" role="alert">🚀 ВНИМАНИЕ: Объявлена ракетная опасность по Краснодарскому краю</div>
+        <div class="krai-missile-banner" id="krai-missile-banner" role="alert"><span>🚀 ВНИМАНИЕ: Объявлена ракетная опасность по Краснодарскому краю</span><button type="button" class="krai-missile-close" id="krai-missile-close" title="Свернуть">✕</button></div>
         <button type="button" class="launch-hud-banner" id="launch-hud-banner" title="Нажмите, чтобы показать прогнозные дуги дальних пусков"></button>
 
         <!-- Панель фильтрации слоев карты -->
@@ -2832,9 +2868,9 @@
       const USER_POLL_INTERVAL_KEY = 'radar_poll_interval_v1';
       const USER_SOUND_KEY = 'radar_sound_enabled_v1';
       const USER_NOTIF_PREFS_KEY = 'radar_notif_prefs_v1';
-      const APP_VERSION = "2.7.1";
+      const APP_VERSION = "2.7.2";
       const NATIVE_APP_VERSION = "2.7.0";
-      const LIVE_BUILD = 271;
+      const LIVE_BUILD = 272;
       const OTA_DISMISSED_KEY = 'radar_dismissed_ota_version_v1';
       const LIVE_DISMISSED_BUILD_KEY = 'radar_dismissed_live_build_v1';
       const OTA_VERSION_URL = "https://raw.githubusercontent.com/Macksgdpslolz/abinsk-krymsk-radar/main/version.json";
@@ -3307,8 +3343,10 @@
           rx: cyRx('шепси') },
         { id: 'macro_prichernom',   district: 'transit', city: null, genericCenter: true, name: 'Причерноморье / Черноморское побережье', short: 'Причерноморье', lat: 44.6800, lng: 37.8500, pushLabel: 'ПРИЧЕРНОМОРЬЕ',
           rx: cyRx('причерномор[а-я]*|черноморск[а-я]*\\s+побереж[а-я]*') },
+        { id: 'az_priazovskoye',    district: 'transit', city: null, name: 'пгт Приазовское (Запорожская обл.)',     short: 'Приазовское',   lat: 46.7300, lng: 35.6300, pushLabel: 'ПГТ ПРИАЗОВСКОЕ',
+          rx: cyRx('приазовск(?:ое|ого|ом|ому|ий)') },
         { id: 'macro_priazov',      district: 'transit', city: null, genericCenter: true, name: 'Приазовье / Азовское побережье',         short: 'Приазовье',     lat: 45.7500, lng: 37.7500, pushLabel: 'ПРИАЗОВЬЕ',
-          rx: cyRx('приазов[а-я]*|азовск[а-я]*\\s+побереж[а-я]*') },
+          rx: cyRx('приазовь[еяюем]|азовск[а-я]*\\s+побереж[а-я]*\\s+краснодарск[а-я]*') },
         // --- Выход в Азовское море (посты 20:06 / 20:28) ---
         { id: 'az_s_azovskoe',      district: 'transit', city: null, name: 'с. Азовское (север Крыма)',              short: 'с. Азовское',   lat: 46.2600, lng: 34.8600, pushLabel: 'С. АЗОВСКОЕ',
           rx: cyRx('(?:с\\.?|сел[а-я]*|пгт\\.?)?\\s*азовск(?:ое|ого|ому|ом)(?!\\s+мор|\\s+побереж)') },
@@ -3586,7 +3624,7 @@
             });
           }
         }
-        if (cyRx('приазов[а-я]*|азовск[а-я]*\\s+побереж[а-я]*').test(geoNorm) && !strips.some((s) => s.chainId === 'azov')) {
+        if (cyRx('приазовь[еяюем]|азовск[а-я]*\\s+побереж[а-я]*\\s+краснодарск[а-я]*').test(geoNorm) && !strips.some((s) => s.chainId === 'azov')) {
           const ch = COASTAL_CHAINS.find((c) => c.id === 'azov');
           if (ch) {
             const pts = ch.nodes.filter((n) => ['taman', 'golub_tm', 'achuevo', 'primakh', 'eysk'].includes(n.id));
@@ -5434,7 +5472,7 @@
         return 'none';
       }
 
-      function detectLocations(normText) {
+      function detectLocations(normText, defaultDistrict = null) {
         const hasAbinskCtx = RX_ABINSK_DIST.test(normText) ||
           LOCATIONS.some((l) => l.district === 'abinsk' && !l.genericCenter && l.rx && l.rx.test(normText));
         const hasKrymskCtx = RX_KRYMSK_DIST.test(normText) ||
@@ -5462,6 +5500,48 @@
               if (!seen.has(loc.id)) { matched.push(loc); seen.add(loc.id); }
             } else if (loc.id === 'kr_vokzal' && /ж\s*\/?\s*д/.test(normText) && hasKrymskCtx) {
               if (!seen.has(loc.id)) { matched.push(loc); seen.add(loc.id); }
+            }
+          }
+        }
+        // === ЗАЩИТА ОТ СЁЛ-ДВОЙНИКОВ (Запорожская обл., Херсонщина, Крым) ===
+        const hasNvExplicit = cyRx('новороссийск[а-я]*|цемдолин[а-я]*|гайдук[а-я]*|борисовк[а-я]*|верхнебаканск[а-я]*|порт|бухт[а-я]*').test(normText);
+        const hasAzovZapCtx = cyRx('шелюг[а-я]*|акимовк[а-я]*|мелитопол[а-я]*|приазовск[а-я]*|приморск[а-я]*|бердянск[а-я]*|азовск[а-я]*|запорож[а-я]*|херсон[а-я]*').test(normText);
+        if (seen.has('nv_kirillovka') && (!hasNvExplicit || hasAzovZapCtx)) {
+          for (let i = matched.length - 1; i >= 0; i--) {
+            if (matched[i].id === 'nv_kirillovka') matched.splice(i, 1);
+          }
+          seen.delete('nv_kirillovka');
+          if (!seen.has('az_kirillovka_ua')) {
+            const azK = LOC_BY_ID['az_kirillovka_ua'];
+            if (azK) { matched.push(azK); seen.add('az_kirillovka_ua'); }
+          }
+        }
+        // Арабатская Стрелка ≠ п. Стрелка (Темрюкский р-н)
+        const hasTemryukStrelkaCtx = cyRx('темрюк[а-я]*|старотитаров[а-я]*|джигинк[а-я]*|вареников[а-я]*|таман[а-я]*').test(normText);
+        if (seen.has('wt_strelka') && (!hasTemryukStrelkaCtx || cyRx('арабатск[а-я]*').test(normText))) {
+          for (let i = matched.length - 1; i >= 0; i--) {
+            if (matched[i].id === 'wt_strelka') matched.splice(i, 1);
+          }
+          seen.delete('wt_strelka');
+        }
+        // Крымские/херсонские районы-двойники: Первомайский, Ленинский, Армянск
+        const hasCrimeaKhCtx = cyRx('джанко[а-я]*|раздольненск[а-я]*|красноперекопск[а-я]*|арабатск[а-я]*|сиваш|стрелков[а-я]+|симферопол[а-я]*|полуостров_крым_внеш|крым_ленинский_рн_зона|крым_первомайское_внеш').test(normText) ||
+          cyRx('(?:первомайск|ленинск)[а-я]*\s+район').test(normText);
+        if (hasCrimeaKhCtx) {
+          for (let i = matched.length - 1; i >= 0; i--) {
+            if (['ab_pervomay', 'ab_leninskiy', 'kr_armyanskiy'].includes(matched[i].id)) {
+              seen.delete(matched[i].id);
+              matched.splice(i, 1);
+            }
+          }
+        }
+        // Мелкие хутора-омонимы (п. Южный, х. Садовый, х. Красный) — только с явным Крымск/Абинск или локальным каналом!
+        const hasLocalAbKr = cyRx('крымск[а-я]*|абинск[а-я]*').test(normText) || defaultDistrict === 'krymsk' || defaultDistrict === 'abinsk';
+        if (!hasLocalAbKr) {
+          for (let i = matched.length - 1; i >= 0; i--) {
+            if (['kr_yuzhny', 'ab_sadoviy', 'kr_krasniy'].includes(matched[i].id)) {
+              seen.delete(matched[i].id);
+              matched.splice(i, 1);
             }
           }
         }
@@ -6525,6 +6605,17 @@
         }
 
         // 22в) Западно-Азовский веер (от Стрелкового / Арабатской стрелки / Геническа / Сокологорного)
+        if (locIds.has('az_priazovskoye') || (cyRx('приазовск(?:ое|ого|ом|ому)').test(normText) && cyRx('приморск|азовск').test(normText))) {
+          pushVec({
+            id: 'fc22_priazovskoye_sea',
+            label: 'Приазовское → Приморск → выход в Азовское море',
+            forecastLabel: '┈┈➤ Выход в Азовское море',
+            destLabel: 'Азовское море',
+            isForecast: true, isAutoFan: true, isTransitAway: false,
+            district: 'transit', targetDistricts: ['transit'],
+            points: [[46.73, 35.63], [46.73, 36.35]]
+          });
+        }
         if (locIds.has('cr_strelkovoye') || cyRx('геническ|сокологорн').test(normText)) {
           pushVec({
             id: 'fc22_azov_fan_temryuk',
@@ -6989,7 +7080,7 @@
           // Внутри чисто абинской сводки (Ольгинский/Мингрельская) матчим bare "Ленинский" как х. Ленинский
           geoNorm = geoNorm.replace(/(?:^|[^а-яёa-z0-9])ленинск(?:ий|ом|ого|ому)(?=$|[^а-яёa-z0-9])/gi, ' х. ленинский ');
         }
-        const matchedLocs = detectLocations(geoNorm);
+        const matchedLocs = detectLocations(geoNorm, defDist);
         const hasAbinskName = RX_ABINSK_DIST.test(geoNorm);
         const hasKrymskName = RX_KRYMSK_DIST.test(geoNorm);
         const hasNovorossName = RX_NOVOROSS_DIST.test(geoNorm);
@@ -7036,7 +7127,7 @@
         const isMacroSW = cyRx('юго[\\s-]*западн[а-я]*\\s+район[а-я]*').test(geoNorm);
         const isMacroW  = !isMacroNW && !isMacroSW && cyRx('западн[а-я]*\\s+район[а-я]*').test(geoNorm);
         const isMacroN  = !isMacroNW && cyRx('северн[а-я]*\\s+район[а-я]*').test(geoNorm);
-        const isMacroPriazov = cyRx('приазов[а-я]*|вс[её]\\s+приазов[а-я]*').test(geoNorm);
+        const isMacroPriazov = cyRx('приазовь[еяюем]|вс[её]\\s+приазовь[еяюем]|азовск[а-я]*\\s+побереж[а-я]*\\s+краснодарск[а-я]*').test(geoNorm);
         if (isMacroNW) {
           macroTagList.push('[СЗ РАЙОНЫ (ТЕМРЮК / СЛАВЯНСК / АХТАРИ)]');
           macroNeighborIds.push('nd_temryuk', 'nd_slavyansk', 'nd_primakhtarsk');
@@ -9822,10 +9913,13 @@
         // Баннер общей ракетной опасности по Краснодарскому краю (без окраски 3 районов в красный!)
         const kraiMisHud = document.getElementById('krai-missile-banner');
         if (kraiMisHud) {
-          const hasActiveKraiMissile = (state.renderedEvents || []).some((ev) =>
+          const activeKmEv = (state.renderedEvents || []).find((ev) =>
             ev.isKraiGeneralMissile && !ev.fullyOverridden && !ev.expiredByQuorum && !ev.missileExpired && ev.bucket !== 'archive'
           );
-          kraiMisHud.classList.toggle('visible', hasActiveKraiMissile);
+          const dismissedId = state.dismissedKraiMissileId || '';
+          const showKm = !!(activeKmEv && activeKmEv.id !== dismissedId);
+          state.activeKraiMissileId = activeKmEv ? activeKmEv.id : '';
+          kraiMisHud.classList.toggle('visible', showKm);
         }
 
         // Отрисовка точек дальних пусков («📡 ГОТОВЯТ ПУСК» 90 мин / «🚀 ПУСК» 3.5 ч) и СТРОГО СЕРЫХ прогнозных дуг
@@ -10261,16 +10355,24 @@
           for (const sec of (ev.sectors || [])) {
             chips.push(`<span class="loc-chip">◯ ${escapeHtml(sec.name)}</span>`);
           }
-          for (const vec of ev.vectors) {
+          const realVecs = ev.vectors.filter((v) => !v.isForecast);
+          const forecastVecs = ev.vectors.filter((v) => !!v.isForecast);
+          const makeVecChip = (vec) => {
             const cls = vec.isForecast ? 'loc-chip eta-forecast' : (vec.isTransitAway ? 'loc-chip eta-transit' : 'loc-chip vector');
-            const arrowSym = vec.isForecast ? '┈┈➤ ❔ ' : '➤ ';
-            chips.push(`<span class="${cls}">${arrowSym}${escapeHtml(vec.label)}</span>`);
-            if (ev.bucket !== 'archive') {
+            const arrowSym = vec.isForecast ? '┈┈➤ ' : '➤ ';
+            let etaTail = '';
+            if (!vec.isForecast && ev.bucket !== 'archive') {
               const eta = computeVectorEtaInfo(vec, ev.ageMin || 0, ev.uavProfile);
-              if (eta) {
-                const etaCls = vec.isForecast ? 'eta-forecast' : (vec.isTransitAway ? 'eta-transit' : 'eta');
-                chips.push(`<span class="loc-chip ${etaCls}">⏱ ${escapeHtml(eta.cardLabel)}</span>`);
-              }
+              if (eta && eta.shortLabel) etaTail = ` · ${escapeHtml(eta.shortLabel)}`;
+            }
+            return `<span class="${cls}">${arrowSym}${escapeHtml(vec.label)}${etaTail}</span>`;
+          };
+          for (const vec of realVecs) chips.push(makeVecChip(vec));
+          if (forecastVecs.length > 0) {
+            chips.push(makeVecChip(forecastVecs[0]));
+            if (forecastVecs.length > 1) {
+              const extraHtml = forecastVecs.slice(1).map(makeVecChip).join('');
+              chips.push(`<details class="forecast-spoiler" onclick="event.stopPropagation()"><summary>🧭 Ещё возможные маршруты (+${forecastVecs.length - 1}) ▾</summary><div class="forecast-spoiler-body">${extraHtml}</div></details>`);
             }
           }
 
@@ -10914,6 +11016,14 @@
           if (el) el.addEventListener('change', readAndSaveNotifModal);
         });
 
+        const kraiMisCloseBtn = document.getElementById('krai-missile-close');
+        if (kraiMisCloseBtn) {
+          kraiMisCloseBtn.addEventListener('click', () => {
+            if (state.activeKraiMissileId) state.dismissedKraiMissileId = state.activeKraiMissileId;
+            const b = document.getElementById('krai-missile-banner');
+            if (b) b.classList.remove('visible');
+          });
+        }
         const launchHudBtn = document.getElementById('launch-hud-banner');
         if (launchHudBtn) {
           launchHudBtn.addEventListener('click', () => {
