@@ -1278,6 +1278,27 @@
       text-overflow: ellipsis;
     }
     .launch-hud-banner.visible { display: inline-flex; }
+    .krai-missile-banner {
+      display: none;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(136, 19, 55, 0.92);
+      border: 1.5px solid #fb7185;
+      color: #fff1f2;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      max-width: calc(100% - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+    .krai-missile-banner.visible { display: inline-flex; align-items: center; gap: 6px; }
     .launch-hud-banner:hover { background: rgba(30, 41, 59, 0.96); border-color: #d1d5db; }
     .launch-marker-wrap {
       background: transparent !important;
@@ -2433,6 +2454,7 @@
       <section class="map-wrap" id="map-wrap">
         <div id="map" class="map-mode-radar" role="region" aria-label="Тактическая карта Абинского и Крымского районов"></div>
         <div class="radar-hud-overlay" aria-hidden="true"></div>
+        <div class="krai-missile-banner" id="krai-missile-banner" role="alert">🚀 ВНИМАНИЕ: Объявлена ракетная опасность по Краснодарскому краю</div>
         <button type="button" class="launch-hud-banner" id="launch-hud-banner" title="Нажмите, чтобы показать прогнозные дуги дальних пусков"></button>
 
         <!-- Панель фильтрации слоев карты -->
@@ -2810,9 +2832,9 @@
       const USER_POLL_INTERVAL_KEY = 'radar_poll_interval_v1';
       const USER_SOUND_KEY = 'radar_sound_enabled_v1';
       const USER_NOTIF_PREFS_KEY = 'radar_notif_prefs_v1';
-      const APP_VERSION = "2.7.0";
+      const APP_VERSION = "2.7.1";
       const NATIVE_APP_VERSION = "2.7.0";
-      const LIVE_BUILD = 270;
+      const LIVE_BUILD = 271;
       const OTA_DISMISSED_KEY = 'radar_dismissed_ota_version_v1';
       const LIVE_DISMISSED_BUILD_KEY = 'radar_dismissed_live_build_v1';
       const OTA_VERSION_URL = "https://raw.githubusercontent.com/Macksgdpslolz/abinsk-krymsk-radar/main/version.json";
@@ -7038,10 +7060,11 @@
 
         // ЗАПРЕТ размазывать общие посты «Краснодарский край / Кубань» (без конкретного города/района/макро-группы)
         // на Крымск, Абинск и Новороссийск! (Исключение — только Ракетная опасность и общекраевой Отбой)
-        const isGeneralKraiMissile = !hasClearKw && (RX_STEP1_MISSILE.test(norm) || hasCruiseMissile);
-        const isKraiGeneralOnly = isRegionWideKrai && !hasMacroGroup && coastalStrips.length === 0 && !bypassCoastalSouth && !bypassGelTuapse && !hasClearKw && !isGeneralKraiMissile;
+        const isGeneralKraiMissile = isRegionWideKrai && !hasClearKw && (RX_STEP1_MISSILE.test(norm) || hasCruiseMissile);
+        const isKraiGeneralOnly = isRegionWideKrai && !hasMacroGroup && coastalStrips.length === 0 && !bypassCoastalSouth && !bypassGelTuapse && !hasClearKw;
         if (isKraiGeneralOnly) {
           const sigKg = rawPost.id || ('kg_' + hashString(norm.slice(0, 140) + '|' + Math.floor(rawPost.timestampMs / 60000)));
+          const kgCats = isGeneralKraiMissile ? ['missile'] : ['uav'];
           return {
             event: {
               id: sigKg,
@@ -7051,12 +7074,13 @@
               isSim: !!rawPost.isSim,
               districts: ['krai_general'],
               districtKind: { krai_general: 'threat' },
-              districtCats: { krai_general: ['uav'] },
-              categories: ['uav'],
+              districtCats: { krai_general: kgCats },
+              categories: kgCats,
               kind: 'threat',
               semanticLevel: 'krai_general',
-              semanticStep: 6,
+              semanticStep: isGeneralKraiMissile ? 1.8 : 6,
               isKraiGeneral: true,
+              isKraiGeneralMissile: !!isGeneralKraiMissile,
               isBek: false, isFpv: false, isMvsh: false,
               uavProfile: detectUavProfile(norm),
               isDirect: false, isAlarmWord: false,
@@ -8485,7 +8509,7 @@
             const evMin = Math.floor(ev.timestampMs / 60000);
             const clearMin = Math.floor(latestGlobalMissileClear.timestampMs / 60000);
             if (ev.timestampMs <= clearFloorMs || evMin <= clearMin) {
-              for (const d of [...CORE_DISTRICTS, 'transit']) {
+              for (const d of [...CORE_DISTRICTS, 'transit', 'krai_general']) {
                 if (ev.districts.includes(d) && ev.districtKind[d] === 'threat') {
                   if (!ev.overriddenBy[d]) ev.overriddenBy[d] = { uav: null, missile: null };
                   ev.overriddenBy[d].missile = latestGlobalMissileClear.id;
@@ -9444,7 +9468,7 @@
 
         // Оптимизация 60 FPS: не вызываем clearLayers(), если состав объектов, фазы и режим кластеров не изменились!
         const zKey = state.map && typeof state.map.getZoom === 'function'
-          ? (state.map.getZoom() <= 9 ? ('CZ' + state.map.getZoom()) : 'SPLIT')
+          ? ('SPLIT')
           : 'SPLIT';
         const effectiveHash = data.mapRenderHash + '|Z:' + zKey;
         if (effectiveHash === state.lastMapRenderHash) return;
@@ -9471,7 +9495,7 @@
           + (sirenAlerts ? sirenAlerts.size : 0)
           + (launchAlerts ? launchAlerts.size : 0);
         const curZoom = state.map && typeof state.map.getZoom === 'function' ? state.map.getZoom() : START_ZOOM;
-        const useClusters = curZoom <= 9;
+        const useClusters = false; // v2.7.1: кластеризация 3/5+ полностью отключена на любом зуме
         const isLowAnim = totalMarkers > 10 || !!(state.timelapse && state.timelapse.active);
         const mapElForAnim = document.getElementById('map');
         if (mapElForAnim) mapElForAnim.classList.toggle('low-anim', isLowAnim);
@@ -9732,7 +9756,7 @@
               '<div class="popup-warn">⚠ Опасность падения обломков! Уйти от окон и открытых участков!</div>';
             const addPvoMarker = () => {
               L.marker([pvo.lat, pvo.lng], {
-                icon: createPvoIcon(pvo.label, pvo.isMog, isCooling, -22, true),
+                icon: createPvoIcon(pvo.label, pvo.isMog, isCooling, -18, true),
                 zIndexOffset: isCooling ? 640 : 1120
               })
                 .bindPopup(popupHtml, RADAR_POPUP_OPTS)
@@ -9780,7 +9804,7 @@
               '<div class="popup-warn">⚠ Немедленно перейдите в укрытие / помещение без окон!</div>';
             const addSirenMarker = () => {
               L.marker([sr.lat, sr.lng], {
-                icon: createSirenIcon(sr.label, sr.offsetApplied ? 22 : 0, true),
+                icon: createSirenIcon(sr.label, sr.offsetApplied ? 18 : 0, true),
                 zIndexOffset: 1000
               })
                 .bindPopup(popupHtml, RADAR_POPUP_OPTS)
@@ -9793,6 +9817,15 @@
               addSirenMarker();
             }
           }
+        }
+
+        // Баннер общей ракетной опасности по Краснодарскому краю (без окраски 3 районов в красный!)
+        const kraiMisHud = document.getElementById('krai-missile-banner');
+        if (kraiMisHud) {
+          const hasActiveKraiMissile = (state.renderedEvents || []).some((ev) =>
+            ev.isKraiGeneralMissile && !ev.fullyOverridden && !ev.expiredByQuorum && !ev.missileExpired && ev.bucket !== 'archive'
+          );
+          kraiMisHud.classList.toggle('visible', hasActiveKraiMissile);
         }
 
         // Отрисовка точек дальних пусков («📡 ГОТОВЯТ ПУСК» 90 мин / «🚀 ПУСК» 3.5 ч) и СТРОГО СЕРЫХ прогнозных дуг
@@ -10142,8 +10175,14 @@
               cardClass += 'st-mvsh';
               badges.push('<span class="badge mvsh">🎈 МВШ / ШАР</span>');
             } else if (ev.semanticLevel === 'krai_general' || ev.isKraiGeneral) {
-              cardClass += 'st-approach';
-              badges.push('<span class="badge approach">[КРАСНОДАРСКИЙ КРАЙ (ОБЩАЯ)]</span>');
+              if (ev.isKraiGeneralMissile) {
+                cardClass += 'st-active';
+                badges.push('<span class="badge red">🚀 РАКЕТНАЯ ОПАСНОСТЬ</span>');
+                badges.push('<span class="badge approach">[КРАСНОДАРСКИЙ КРАЙ]</span>');
+              } else {
+                cardClass += 'st-approach';
+                badges.push('<span class="badge approach">[КРАСНОДАРСКИЙ КРАЙ (ОБЩАЯ)]</span>');
+              }
             } else if (ev.semanticLevel === 'distant_sea' || ev.isSeaBypassCrimea) {
               cardClass += 'st-advisory';
               badges.push(`<span class="badge advisory">🌊 ДАЛЬНИЙ ОБХОД · ${escapeHtml(ev.seaBypassEtaShort || '~2–2.5 ч')}</span>`);
