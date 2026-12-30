@@ -10,11 +10,12 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Тактический радар — Абинск и Крымск</title>
+  <title>РАДАР КК — Абинск · Крымск · Новороссийск</title>
 
   <!-- Leaflet 1.9.4 CSS (100% бесплатно, без ключей API) -->
   <link id="leaflet-css" rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" /></noscript>
 
   <style>
     :root {
@@ -49,7 +50,7 @@
       --header-h: auto;
       --sidebar-w: 390px;
       --radius: 10px;
-      --font-sans: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-sans: system-ui, -apple-system, Roboto, sans-serif;
       --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
     }
 
@@ -2809,6 +2810,65 @@
       cursor: pointer;
       white-space: nowrap;
     }
+  
+    /* ==================== v3.2.0: РАДАР КК + VPN BANNER & BADGE ==================== */
+    .vpn-mini-badge {
+      display: none;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .vpn-mini-badge.visible { display: inline-flex; }
+    .vpn-warn-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(180, 83, 9, 0.94);
+      color: #fef3c7;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      z-index: 650;
+      flex-wrap: wrap;
+    }
+    .vpn-warn-banner.visible { display: flex; }
+    .vpn-warn-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .vpn-settings-btn {
+      border: none;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .vpn-close-btn {
+      border: none;
+      background: transparent;
+      color: #fde68a;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 2px 5px;
+      cursor: pointer;
+      line-height: 1;
+    }
   </style>
 </head>
 <body>
@@ -2819,7 +2879,7 @@
         <div class="brand">
           <div class="radar-logo" aria-hidden="true"></div>
           <div>
-            <div class="brand-title">Радар угроз</div>
+            <div style="display:flex;align-items:center;gap:6px;"><div class="brand-title">РАДАР КК</div><span class="vpn-mini-badge" id="vpn-mini-badge" title="VPN включён — нажмите для настроек">VPN</span></div>
             <div class="brand-sub">Абинск · Крымск · Новоросс.</div>
           </div>
         </div>
@@ -2907,6 +2967,14 @@
         </button>
       </div>
     </header>
+
+  <div class="vpn-warn-banner" id="vpn-warn-banner" role="alert">
+    <span>🛡 Обнаружен включённый VPN! Каналы MAX и карта грузятся медленно — выключите VPN для мгновенной работы Радара КК</span>
+    <span class="vpn-warn-actions">
+      <button type="button" class="vpn-settings-btn" id="btn-open-vpn-settings">⚙️ Настройки VPN</button>
+      <button type="button" class="vpn-close-btn" id="btn-close-vpn-banner" title="Скрыть">✕</button>
+    </span>
+  </div>
 
     <!-- Карточка автообновления через GitHub OTA -->
     <div class="ota-banner" id="ota-banner" role="dialog" aria-live="polite" aria-label="Доступно обновление">
@@ -3385,9 +3453,9 @@
       const USER_POLL_INTERVAL_KEY = 'radar_poll_interval_v1';
       const USER_SOUND_KEY = 'radar_sound_enabled_v1';
       const USER_NOTIF_PREFS_KEY = 'radar_notif_prefs_v1';
-      const APP_VERSION = "3.1.0";
-      const NATIVE_APP_VERSION = "2.7.0";
-      const LIVE_BUILD = 310;
+      const APP_VERSION = "3.2.0";
+      const NATIVE_APP_VERSION = "3.2.0";
+      const LIVE_BUILD = 320;
       const OTA_DISMISSED_KEY = 'radar_dismissed_ota_version_v1';
       const LIVE_DISMISSED_BUILD_KEY = 'radar_dismissed_live_build_v1';
       const OTA_VERSION_URL = "https://raw.githubusercontent.com/Macksgdpslolz/abinsk-krymsk-radar/main/version.json";
@@ -4986,14 +5054,14 @@
         if (state.bgModeEnabled) {
           await acquireWebWakeLock();
           if (bg && typeof bg.startForeground === 'function') {
-            try { await bg.startForeground({ title: 'Радар Абинск-Крымск', body: statusBody, autoRequestBattery: !silent }); } catch (_) {}
+            try { await bg.startForeground({ title: 'РАДАР КК', body: statusBody, autoRequestBattery: !silent }); } catch (_) {}
           } else if (LN) {
             try {
               if (!state.notifReady) await initNativeNotifications();
               await LN.schedule({
                 notifications: [{
                   id: 999999,
-                  title: 'Радар Абинск-Крымск',
+                  title: 'РАДАР КК',
                   body: statusBody,
                   channelId: 'radar_bg_status',
                   ongoing: true,
@@ -8446,8 +8514,8 @@
             'Accept': 'text/html,application/xhtml+xml,*/*;q=0.8',
             'Accept-Language': 'ru-RU,ru;q=0.9'
           },
-          connectTimeout: 5000,
-          readTimeout: 5000
+          connectTimeout: 4500,
+          readTimeout: 4500
         });
         if (resp && resp.status >= 200 && resp.status < 400 && resp.data) {
           return typeof resp.data === 'string' ? resp.data : JSON.stringify(resp.data);
@@ -9017,6 +9085,8 @@
         let okCount = 0;
         let usedProxy = '';
         const collected = [];
+        const pollStartedAt = Date.now();
+        let progressiveRenderedAt = 0;
 
         try {
           if (state.useLocalProxy) {
@@ -9047,7 +9117,10 @@
                 return [];
               }
               try {
-                const { html, proxyLabel, log } = await fetchChannelHtml(ch.url);
+                const { html, proxyLabel, log } = await Promise.race([
+                  fetchChannelHtml(ch.url),
+                  new Promise((_, reject) => setTimeout(() => reject(new Error('Таймаут 4.5 сек')), 4500))
+                ]);
                 const defDist = ch.defaultDistrict !== undefined ? ch.defaultDistrict : inferDefaultDistrict(ch.url);
                 const posts = extractPostsFromMaxHtml(html, ch.name, defDist, ch.url);
 
@@ -9112,6 +9185,21 @@
                 };
                 okCount++;
                 usedProxy = proxyLabel;
+                if (posts.length > 0) {
+                  collected.push(...posts);
+                  // Прогрессивный рендер: сразу рисуем первые 2–3 быстрых канала, не дожидаясь зависших!
+                  const nowProg = Date.now();
+                  if (okCount === 2 || (okCount >= 3 && nowProg - progressiveRenderedAt > 350)) {
+                    progressiveRenderedAt = nowProg;
+                    try {
+                      const progMerged = deduplicateRawPosts([...state.livePosts, ...collected]);
+                      const progCut = nowProg - HISTORY_24H_MS;
+                      state.livePosts = progMerged.filter((p) => p.timestampMs >= progCut).sort((a, b) => b.timestampMs - a.timestampMs).slice(0, HISTORY_24H_MAX);
+                      renderChannelDots();
+                      recomputeAndRender();
+                    } catch (_) {}
+                  }
+                }
                 return posts;
               } catch (err) {
                 state.channelStatus[ch.id] = {
@@ -9128,11 +9216,10 @@
             })
           );
 
-          for (const r of results) {
-            if (r.status === 'fulfilled' && Array.isArray(r.value)) {
-              collected.push(...r.value);
-            }
-          }
+          const pollDurationMs = Date.now() - pollStartedAt;
+          state.lastPollDurationMs = pollDurationMs;
+          state.lastPollOkCount = okCount;
+          state.lastPollTotalCount = state.channels.length;
 
           if (okCount > 0 && collected.length > 0) {
             recordToHistory24h(collected);
@@ -9156,6 +9243,7 @@
           renderChannelDots();
           updateChannelWarning();
           recomputeAndRender();
+          updateVpnStatusUi(pollDurationMs, okCount, state.channels.length, false);
 
           if (isManual) {
             if (okCount > 0) showToast(`Опрос завершен: ответили ${okCount}/${totalCh} каналов MAX`, 'ok', 2500);
@@ -10011,7 +10099,14 @@
             });
           }
         } else {
-          if (useEsri) {
+          if (state.tileProvider === 'osm') {
+            state.baseLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              updateWhenZooming: false,
+              updateWhenIdle: true,
+              attribution: '&copy; OpenStreetMap'
+            });
+          } else if (useEsri) {
             state.baseLayer = L.tileLayer(ESRI_STREET_URL + esriQs, {
               maxZoom: 18,
               updateWhenZooming: false,
@@ -10029,15 +10124,40 @@
           }
         }
 
-        state.baseLayer.on('tileerror', () => {
-          state.tileErrors++;
-          if (state.tileErrors === 6 && state.tileProvider === 'google') {
+        let tileLoadedCount = 0;
+        if (state.tileWatchdogId) { clearTimeout(state.tileWatchdogId); state.tileWatchdogId = null; }
+        state.baseLayer.on('tileload', () => {
+          tileLoadedCount++;
+          if (state.tileWatchdogId) { clearTimeout(state.tileWatchdogId); state.tileWatchdogId = null; }
+        });
+        state.tileWatchdogId = setTimeout(() => {
+          if (tileLoadedCount === 0 && state.tileProvider === 'google') {
             state.tileProvider = 'esri';
             state.tileErrors = 0;
             mountBaseLayer(state.mapMode, false);
-            showToast('Тайлы Google недоступны — автоматический переход на Esri.', 'info', 3500);
-          } else if (state.tileErrors === 12) {
-            showToast('Часть тайлов карты не загрузилась. Проверьте интернет или нажмите «Сброс кэша карты».', 'danger', 4000);
+            updateVpnStatusUi(state.lastPollDurationMs || 0, state.lastPollOkCount || 0, state.channels.length, true);
+            showToast('Тайлы Google грузятся >4 сек — переход на Esri.', 'info', 3000);
+          } else if (tileLoadedCount === 0 && state.tileProvider === 'esri') {
+            state.tileProvider = 'osm';
+            state.tileErrors = 0;
+            mountBaseLayer(state.mapMode, false);
+            updateVpnStatusUi(state.lastPollDurationMs || 0, state.lastPollOkCount || 0, state.channels.length, true);
+          }
+        }, 4000);
+        state.baseLayer.on('tileerror', () => {
+          state.tileErrors++;
+          if (state.tileErrors === 4 && state.tileProvider === 'google') {
+            state.tileProvider = 'esri';
+            state.tileErrors = 0;
+            mountBaseLayer(state.mapMode, false);
+            updateVpnStatusUi(state.lastPollDurationMs || 0, state.lastPollOkCount || 0, state.channels.length, true);
+            showToast('Тайлы Google недоступны — автоматический переход на Esri.', 'info', 3200);
+          } else if (state.tileErrors === 4 && state.tileProvider === 'esri') {
+            state.tileProvider = 'osm';
+            state.tileErrors = 0;
+            mountBaseLayer(state.mapMode, false);
+          } else if (state.tileErrors === 10) {
+            showToast('Часть тайлов карты не загрузилась. Проверьте интернет или выключите VPN.', 'danger', 3800);
           }
         });
 
@@ -12665,7 +12785,7 @@
       async function checkForAppUpdate(manual = false) {
         try {
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const tId = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+          const tId = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
           const res = await fetch(OTA_VERSION_URL + '?t=' + Date.now(), ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' });
           if (tId) clearTimeout(tId);
           if (!res || !res.ok) {
@@ -12724,6 +12844,50 @@
         }
       }
 
+      let vpnBannerDismissed = false;
+      function isVpnLikelyByTimezone() {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          if (!tz) return false;
+          const ruOk = /^(Europe\/(Moscow|Kaliningrad|Samara|Volgograd|Saratov|Astrakhan|Ulyanovsk|Kirov|Simferopol)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Vladivostok|Magadan|Sakhalin|Kamchatka|Anadyr))/i;
+          return !ruOk.test(tz);
+        } catch (_) { return false; }
+      }
+      function isNativeVpnActive() {
+        try {
+          if (window.AndroidNative && typeof window.AndroidNative.isVpnActive === 'function') {
+            return !!window.AndroidNative.isVpnActive();
+          }
+        } catch (_) {}
+        return null;
+      }
+      function updateVpnStatusUi(pollMs = 0, okCount = 12, totalCount = 12, tileIssue = false) {
+        const nativeVpn = isNativeVpnActive();
+        const poorConn = (totalCount > 0 && okCount < Math.min(9, totalCount)) || pollMs > 3000 || !!tileIssue;
+        const jsSuspectVpn = (nativeVpn === null) && (isVpnLikelyByTimezone() || (pollMs > 3500 && totalCount > 0 && (totalCount - okCount) > 3));
+        const vpnOn = (nativeVpn === true) || jsSuspectVpn;
+        const badge = document.getElementById('vpn-mini-badge');
+        const banner = document.getElementById('vpn-warn-banner');
+        if (badge) badge.classList.toggle('visible', vpnOn);
+        if (banner) {
+          if (vpnOn && poorConn && !vpnBannerDismissed) {
+            banner.classList.add('visible');
+          } else if (!vpnOn || (!poorConn && okCount >= totalCount && pollMs > 0 && pollMs < 2000)) {
+            banner.classList.remove('visible');
+          }
+        }
+        return { vpnOn, poorConn, nativeVpn };
+      }
+      function openVpnSettingsUi() {
+        try {
+          if (window.AndroidNative && typeof window.AndroidNative.openVpnSettings === 'function') {
+            window.AndroidNative.openVpnSettings();
+            return;
+          }
+        } catch (_) {}
+        showToast('Откройте системные настройки Android → Сеть и интернет → VPN.', 'info', 3400);
+      }
+
       async function bootstrap() {
         updateSoundButton();
         updateBgModeButton();
@@ -12731,6 +12895,27 @@
         bindUIEvents();
         updateChannelWarning();
         renderChannelDots();
+        // МГНОВЕННЫЙ CACHE-FIRST РЕНДЕР (< 0.2 сек): сразу показываем интерфейс, сохранённые посты и сводку ДО любых сетевых запросов!
+        if ((!state.livePosts || state.livePosts.length === 0) && Array.isArray(state.history24h) && state.history24h.length > 0) {
+          state.livePosts = state.history24h.slice(0, HISTORY_24H_MAX);
+        }
+        try {
+          computeRadarState(Date.now());
+          renderStatusPills();
+          renderFeed();
+          renderLiveSummary();
+        } catch (_) {}
+        const vpnBtn = document.getElementById('btn-open-vpn-settings');
+        if (vpnBtn) vpnBtn.addEventListener('click', openVpnSettingsUi);
+        const vpnBadge = document.getElementById('vpn-mini-badge');
+        if (vpnBadge) vpnBadge.addEventListener('click', openVpnSettingsUi);
+        const vpnClose = document.getElementById('btn-close-vpn-banner');
+        if (vpnClose) vpnClose.addEventListener('click', () => {
+          vpnBannerDismissed = true;
+          const b = document.getElementById('vpn-warn-banner');
+          if (b) b.classList.remove('visible');
+        });
+        updateVpnStatusUi(0, 12, 12, false);
         // При старте автоматически вычищаем старые записи стоп-фильтра из 24ч-архива Таймлапса
         // (используем classifyAndFilterPost, чтобы НЕ удалить приоритетные «🚀 ДАЛЬНИЕ ПУСКИ»!)
         try {
@@ -12825,13 +13010,13 @@
             if (appliedVer) showToast(`✅ Обновлено до v${appliedVer}!`, 'ok', 4200);
           }
         } catch (_) {}
-        // Неблокирующая проверка обновлений GitHub (при старте и каждые 10 мин фоном)
-        checkForAppUpdate(false);
+        // Неблокирующие сетевые запросы: запускаются асинхронно через 80 мс после мгновенной отрисовки интерфейса
+        setTimeout(() => {
+          checkForAppUpdate(false);
+          scheduleNextPoll();
+          window.triggerPollNow();
+        }, 80);
         setInterval(() => checkForAppUpdate(false), 10 * 60 * 1000);
-
-        // Первичный опрос каналов сразу при открытии (последующие планируются внутри try/finally)
-        scheduleNextPoll();
-        window.triggerPollNow();
       }
 
       if (document.readyState === 'loading') {
