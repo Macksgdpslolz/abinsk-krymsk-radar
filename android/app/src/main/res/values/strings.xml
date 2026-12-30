@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Радар КК</string>
+    <string name="title_activity_main">Радар КК</string>
+    <string name="package_name">ru.abinsk.krymsk.radar</string>
+    <string name="custom_url_scheme">ru.abinsk.krymsk.radar</string>
+</resources>
