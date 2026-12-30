@@ -1,10 +1,10 @@
 {
-  "liveBuild": 310,
-  "versionName": "3.1.0",
-  "version": "3.1.0",
-  "nativeVersion": "2.7.0",
-  "apkUrl": "https://github.com/Macksgdpslolz/abinsk-krymsk-radar/releases/download/v2.7.0/Abinsk-Krymsk-Radar.apk",
-  "releaseUrl": "https://github.com/Macksgdpslolz/abinsk-krymsk-radar/releases/tag/v2.7.0",
-  "notes": "• Жёсткое разделение: сирена, тревога, опасность и взрыв больше НИКОГДА не включают ложный значок 🎯 ПВО / МОГ\n• Полностью убран водяной знак «Leaflet | Google Maps» в правом нижнем углу карты\n• Прокачан Таймлапс: глубина архива до 6 суток (3ч, 12ч, 24ч, 2–6 дн в IndexedDB) с показом даты и скоростями x1–x10\n• Новое окно «📋 Атаки по краю» — журнал сводок об атаках, сбитиях и последствиях по городам и датам с кнопкой «На карте»\n• Добавлена живая сводка «📊 Сводка сейчас» над лентой угроз (обновляется каждые 30 сек)",
-  "updatedAt": "2026-12-30T00:01:13.000Z"
+  "liveBuild": 320,
+  "versionName": "3.2.0",
+  "version": "3.2.0",
+  "nativeVersion": "3.2.0",
+  "apkUrl": "https://github.com/Macksgdpslolz/abinsk-krymsk-radar/releases/download/v3.2.0/Abinsk-Krymsk-Radar.apk",
+  "releaseUrl": "https://github.com/Macksgdpslolz/abinsk-krymsk-radar/releases/tag/v3.2.0",
+  "notes": "• Новое имя приложения: Радар КК\n• Мгновенный запуск интерфейса за 0.2 сек без зависаний\n• Авто-обнаружение включённого VPN с быстрым переходом к отключению при тормозах сети",
+  "updatedAt": "2026-12-30T00:05:37.000Z"
 }
