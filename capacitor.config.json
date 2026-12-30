@@ -1,0 +1,18 @@
+{
+  "appId": "ru.abinsk.krymsk.radar",
+  "appName": "Радар КК",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_radar",
+      "iconColor": "#38bdf8"
+    }
+  }
+}
