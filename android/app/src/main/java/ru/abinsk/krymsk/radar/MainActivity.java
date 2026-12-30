@@ -3,6 +3,8 @@ package ru.abinsk.krymsk.radar;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -15,22 +17,31 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.Toast;
 import com.getcapacitor.BridgeActivity;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.lang.ref.WeakReference;
 import java.net.NetworkInterface;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class MainActivity extends BridgeActivity {
     private static final String HOT_PREFS = "radar_hot_update_prefs";
     private static final String KEY_JUST_UPDATED = "just_updated";
     private static final String KEY_LIVE_VER = "live_version_name";
+    private static final String KEY_LAST_APK_UPDATE_TIME = "last_apk_update_time";
+    private static final String KEY_LAST_APK_VERSION_CODE = "last_apk_version_code";
+    private static final Pattern LIVE_BUILD_PATTERN = Pattern.compile("const\\s+LIVE_BUILD\\s*=\\s*(\\d+)");
     private static final int MIN_HTML_BYTES = 50000;
 
     private static WeakReference<WebView> sWebViewRef = new WeakReference<>(null);
     private boolean mJsInterfaceAdded = false;
+    private boolean mPendingClearWebCache = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -57,10 +68,87 @@ public class MainActivity extends BridgeActivity {
         return f != null && f.exists() && f.isFile() && f.length() >= MIN_HTML_BYTES;
     }
 
-    private void applySavedLiveUpdateOnStart() {
+    private void deleteSavedLiveFiles() {
+        try {
+            File rawIdx = getLiveIndexFile();
+            if (rawIdx.exists()) rawIdx.delete();
+        } catch (Exception ignored) {}
         try {
             File pubIdx = getLivePublicIndexFile();
-            if (isValidLiveFile(pubIdx) && getBridge() != null) {
+            if (pubIdx.exists()) pubIdx.delete();
+        } catch (Exception ignored) {}
+        try {
+            File tmpIdx = new File(getLiveDir(), "index.html.tmp");
+            if (tmpIdx.exists()) tmpIdx.delete();
+        } catch (Exception ignored) {}
+    }
+
+    private int extractLiveBuildFromStream(InputStream is) {
+        if (is == null) return -1;
+        try {
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = is.read(buf)) != -1) {
+                bos.write(buf, 0, n);
+            }
+            String content = bos.toString("UTF-8");
+            Matcher m = LIVE_BUILD_PATTERN.matcher(content);
+            if (m.find()) {
+                return Integer.parseInt(m.group(1));
+            }
+        } catch (Exception ignored) {
+        } finally {
+            try { is.close(); } catch (Exception ignored) {}
+        }
+        return -1;
+    }
+
+    private void applySavedLiveUpdateOnStart() {
+        try {
+            SharedPreferences sp = getSharedPreferences(HOT_PREFS, Context.MODE_PRIVATE);
+            long currentUpdateTime = 0L;
+            long currentVersionCode = 0L;
+            try {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                currentUpdateTime = pi.lastUpdateTime;
+                currentVersionCode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                        ? pi.getLongVersionCode()
+                        : pi.versionCode;
+            } catch (PackageManager.NameNotFoundException ignored) {}
+
+            long savedUpdateTime = sp.getLong(KEY_LAST_APK_UPDATE_TIME, -1L);
+            long savedVersionCode = sp.getLong(KEY_LAST_APK_VERSION_CODE, -1L);
+
+            // 1) Если установлен новый APK поверх старого — немедленно удаляем старый live_index.html и чистим кэш WebView!
+            if (currentUpdateTime != savedUpdateTime || currentVersionCode != savedVersionCode) {
+                deleteSavedLiveFiles();
+                sp.edit()
+                        .remove(KEY_JUST_UPDATED)
+                        .remove(KEY_LIVE_VER)
+                        .putLong(KEY_LAST_APK_UPDATE_TIME, currentUpdateTime)
+                        .putLong(KEY_LAST_APK_VERSION_CODE, currentVersionCode)
+                        .apply();
+                mPendingClearWebCache = true;
+                return;
+            }
+
+            // 2) Обычный старт: сравниваем liveBuild внутри сохранённого файла со встроенным assets/public/index.html
+            File pubIdx = getLivePublicIndexFile();
+            if (!isValidLiveFile(pubIdx)) {
+                deleteSavedLiveFiles();
+                return;
+            }
+            int savedLiveBuild = extractLiveBuildFromStream(new FileInputStream(pubIdx));
+            int assetLiveBuild = extractLiveBuildFromStream(getAssets().open("public/index.html"));
+            if (savedLiveBuild <= 0 || (assetLiveBuild > 0 && savedLiveBuild <= assetLiveBuild)) {
+                deleteSavedLiveFiles();
+                sp.edit().remove(KEY_JUST_UPDATED).remove(KEY_LIVE_VER).apply();
+                mPendingClearWebCache = true;
+                return;
+            }
+
+            if (getBridge() != null) {
                 getBridge().setServerBasePath(getLiveDir().getAbsolutePath());
             }
         } catch (Exception ignored) {}
@@ -98,6 +186,10 @@ public class MainActivity extends BridgeActivity {
                 WebView wv = getBridge().getWebView();
                 try {
                     wv.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+                    if (mPendingClearWebCache) {
+                        mPendingClearWebCache = false;
+                        wv.clearCache(true);
+                    }
                 } catch (Exception ignored) {}
                 sWebViewRef = new WeakReference<>(wv);
                 if (!mJsInterfaceAdded) {
