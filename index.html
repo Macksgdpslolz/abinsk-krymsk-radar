@@ -2695,6 +2695,120 @@
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55) !important;
     }
 
+  
+    /* ==================== v3.1.0: NO ATTRIBUTION, TIMELAPSE 6D, SUMMARY & INCIDENTS ==================== */
+    .leaflet-control-attribution { display: none !important; }
+    .tl-row { flex-wrap: wrap !important; gap: 4px !important; }
+    .tl-speed-select {
+      height: 26px;
+      padding: 0 6px;
+      border: none;
+      border-radius: 8px;
+      background: #1A2336;
+      color: #bae6fd;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .live-summary-box {
+      margin: 6px 10px 4px;
+      border-radius: 14px;
+      background: #121A2B;
+      overflow: hidden;
+    }
+    .live-summary-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .live-summary-body {
+      padding: 0 12px 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .live-summary-box.collapsed .live-summary-body { display: none; }
+    .incidents-toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .incidents-select {
+      width: 100%;
+      height: 32px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 10px;
+      background: #1A2336;
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .incidents-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin: 10px 0 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .incident-card {
+      background: #121A2B;
+      border-left: 3.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #e2e8f0;
+    }
+    .incident-card.combat { border-left-color: #ef4444; }
+    .incident-card.pvo { border-left-color: #38bdf8; }
+    .incident-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .incident-map-btn {
+      border: none;
+      border-radius: 8px;
+      background: #1A2336;
+      color: #7dd3fc;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    .feed-attacks-btn {
+      border: none;
+      border-radius: 9px;
+      background: #1A2336;
+      color: #fde68a;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -2895,6 +3009,12 @@
             </button>
             <label class="map-tool-label" for="btn-ref-toggle">Точки</label>
           </div>
+          <div class="map-tool-item" title="Журнал: что атаковали по Краснодарскому краю за 6 дней">
+            <button type="button" class="map-chip-btn" id="btn-incidents-open" aria-label="Атаки по краю">
+              <span>📋</span>
+            </button>
+            <label class="map-tool-label" for="btn-incidents-open">Атаки</label>
+          </div>
         </div>
 
         <!-- Легенда и кнопка Таймлапса -->
@@ -2919,12 +3039,21 @@
           <div class="tl-row">
             <span class="tl-title" id="tl-time-label">⏪ ПОВТОР: --:-- МСК</span>
             <button type="button" class="tl-btn" id="tl-play-btn" title="Воспроизвести / пауза">▶</button>
-            <button type="button" class="tl-btn active" id="tl-speed-btn" title="Скорость воспроизведения">1x</button>
+            <select id="tl-speed-select" class="tl-speed-select" title="Скорость воспроизведения (x1–x10)">
+              <option value="1" selected>x1</option><option value="2">x2</option><option value="3">x3</option><option value="4">x4</option><option value="5">x5</option><option value="6">x6</option><option value="7">x7</option><option value="8">x8</option><option value="9">x9</option><option value="10">x10</option>
+            </select>
+            <button type="button" class="tl-btn active" id="tl-speed-btn" style="display:none">1x</button>
+            <button type="button" class="tl-btn live" id="tl-live-btn" title="Вернуться в реальное время">🔴 LIVE</button>
+          </div>
+          <div class="tl-row">
             <button type="button" class="tl-btn tl-range-btn active" data-range-h="3">3 ч</button>
-            <button type="button" class="tl-btn tl-range-btn" data-range-h="6">6 ч</button>
             <button type="button" class="tl-btn tl-range-btn" data-range-h="12">12 ч</button>
             <button type="button" class="tl-btn tl-range-btn" data-range-h="24">24 ч</button>
-            <button type="button" class="tl-btn live" id="tl-live-btn" title="Вернуться в реальное время">🔴 LIVE</button>
+            <button type="button" class="tl-btn tl-range-btn" data-range-h="48">2 дн</button>
+            <button type="button" class="tl-btn tl-range-btn" data-range-h="72">3 дн</button>
+            <button type="button" class="tl-btn tl-range-btn" data-range-h="96">4 дн</button>
+            <button type="button" class="tl-btn tl-range-btn" data-range-h="120">5 дн</button>
+            <button type="button" class="tl-btn tl-range-btn" data-range-h="144">6 дн</button>
           </div>
           <input type="range" class="tl-slider" id="tl-slider" min="0" max="180" step="1" value="180" aria-label="Время повтора" />
         </div>
@@ -2942,7 +3071,10 @@
               <span>Лента угроз</span>
               <span class="count-badge" id="feed-count">0</span>
             </div>
-            <div class="sync-status" id="sync-status">Ожидание...</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="feed-attacks-btn" id="btn-incidents-feed" title="Журнал атак и последствий по краю">📋 Атаки</button>
+              <div class="sync-status" id="sync-status">Ожидание...</div>
+            </div>
           </div>
 
           <div class="channel-warning" id="channel-warning">
@@ -2957,6 +3089,16 @@
             <button type="button" class="tab-btn" data-filter="krymsk">Крымск</button>
             <button type="button" class="tab-btn" data-filter="abinsk">Абинск</button>
             <button type="button" class="tab-btn" data-filter="novoross"><span class="lbl-full">Новоросс.</span><span class="lbl-short">Новор.</span></button>
+          </div>
+        </div>
+
+        <div class="live-summary-box" id="live-summary-box">
+          <button type="button" class="live-summary-toggle" id="btn-live-summary-toggle">
+            <span>📊 Сводка сейчас</span>
+            <span style="font-size:10px;color:#94a3b8;">свернуть/открыть</span>
+          </button>
+          <div class="live-summary-body" id="live-summary-body">
+            <div>Загрузка текущей обстановки...</div>
           </div>
         </div>
 
@@ -3225,8 +3367,11 @@
       const UAV_SPEED_KMPH = 160;              // Средняя скорость БПЛА для расчета ETA
       const UAV_SPEED_KMPM = UAV_SPEED_KMPH / 60; // ~2.667 км/мин
       const CLUSTER_WINDOW_MS = 6 * 60 * 1000; // Склейка дублей разных каналов в окне ±6 мин
-      const HISTORY_24H_MAX = 300;             // До 300 записей за последние 24 часа
-      const HISTORY_24H_MS = 24 * 3600 * 1000;
+      const HISTORY_24H_MAX = 1500;            // До 1500 записей за последние 6 суток (144 ч)
+      const HISTORY_24H_MS = 144 * 3600 * 1000;
+      const HISTORY_6D_DB_NAME = 'radar_history_6d_v1';
+      const INCIDENTS_ARCHIVE_KEY = 'radar_incidents_archive_v1';
+      const INCIDENTS_MAX = 400;
       const START_CENTER = [44.86, 37.95];     // Фиксация камеры на Кубани (не улетать на Ставрополь)
       const START_ZOOM = 10;
       const MAP_MAX_BOUNDS = [[43.2, 29.5], [48.5, 41.0]];
@@ -3240,9 +3385,9 @@
       const USER_POLL_INTERVAL_KEY = 'radar_poll_interval_v1';
       const USER_SOUND_KEY = 'radar_sound_enabled_v1';
       const USER_NOTIF_PREFS_KEY = 'radar_notif_prefs_v1';
-      const APP_VERSION = "3.0.4";
+      const APP_VERSION = "3.1.0";
       const NATIVE_APP_VERSION = "2.7.0";
-      const LIVE_BUILD = 303;
+      const LIVE_BUILD = 310;
       const OTA_DISMISSED_KEY = 'radar_dismissed_ota_version_v1';
       const LIVE_DISMISSED_BUILD_KEY = 'radar_dismissed_live_build_v1';
       const OTA_VERSION_URL = "https://raw.githubusercontent.com/Macksgdpslolz/abinsk-krymsk-radar/main/version.json";
@@ -4200,7 +4345,8 @@
 
         livePosts: [],     // Распарсенные реальные посты
         fullPostCache: loadFullPostCache(), // Кэш полных текстов длинных постов (по URL), чтобы скачивать 1 раз
-        history24h: loadHistory24h(), // История отфильтрованных событий за 24 ч (до 300 записей)
+        history24h: loadHistory24h(), // История отфильтрованных событий за 6 суток (до 1500 записей)
+        incidentsArchive: loadIncidentsArchive(), // Журнал сводок об атаках и последствиях (6 суток)
         simPosts: [],      // Посты симуляции (если включен режим теста)
         simMode: false,
 
@@ -5148,12 +5294,240 @@
         } catch (_) { return list; }
       }
 
+      let historyDbPromise = null;
+      function openHistoryDb() {
+        if (historyDbPromise) return historyDbPromise;
+        historyDbPromise = new Promise((resolve) => {
+          try {
+            if (typeof indexedDB === 'undefined') return resolve(null);
+            const req = indexedDB.open(HISTORY_6D_DB_NAME, 1);
+            req.onupgradeneeded = () => { try { req.result.createObjectStore('posts'); } catch (_) {} };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+        return historyDbPromise;
+      }
+      function persistHistory6dToDb(list) {
+        openHistoryDb().then((db) => {
+          if (!db) return;
+          try {
+            const tx = db.transaction('posts', 'readwrite');
+            tx.objectStore('posts').put(list.slice(0, HISTORY_24H_MAX), 'all');
+          } catch (_) {}
+        });
+      }
+      function hydrateHistory6dFromDb() {
+        openHistoryDb().then((db) => {
+          if (!db) return;
+          try {
+            const tx = db.transaction('posts', 'readonly');
+            const req = tx.objectStore('posts').get('all');
+            req.onsuccess = () => {
+              const arr = req.result;
+              if (!Array.isArray(arr) || arr.length === 0) return;
+              const cutoff = Date.now() - HISTORY_24H_MS;
+              const valid = arr.filter((p) => p && typeof p.text === 'string' && typeof p.timestampMs === 'number' && p.timestampMs >= cutoff);
+              if (valid.length > 0) {
+                state.history24h = deduplicateRawPosts([...(state.history24h || []), ...valid]).slice(0, HISTORY_24H_MAX);
+              }
+            };
+          } catch (_) {}
+        });
+      }
       function recordToHistory24h(posts) {
         if (!Array.isArray(posts) || posts.length === 0) return;
+        recordToIncidentsArchive(posts);
         const filtered = posts.filter((p) => p && !p.isSim && !!classifyAndFilterPost(p));
         if (filtered.length === 0) return;
         const merged = deduplicateRawPosts([...(state.history24h || []), ...filtered]);
         state.history24h = saveHistory24h(merged);
+        persistHistory6dToDb(state.history24h);
+      }
+
+      /* ===== ЖУРНАЛ «📋 ЧТО АТАКОВАЛИ (КРАЙ)» (6 ДНЕЙ, БЕЗ СИРЕН И КРУГОВ НА КАРТЕ) ===== */
+      const INCIDENT_SUMMARY_RX = cyRx(
+        'было\\s+сбито|упали?\\s+обломк|обломк[а-я]*|поврежден[а-я]*|пострадал[а-я]*|возгорани[а-я]*|' +
+        'ночью\\s+атаковал[а-я]*|атаковал[а-я]*|оперштаб|минобороны|прил[её]т[а-я]*|последстви[а-я]*|' +
+        'за\\s+ночь\\s+сбил[а-я]*|уничтожен[а-я]*\\s+дежурн|потушил[а-я]*|сгорел[а-я]*|выбило\\s+стекл|загорел[а-я]*'
+      );
+      const INCIDENT_CITY_MAP = [
+        { name: 'Новороссийск',        rx: cyRx('новоросс[а-я]*|абрау|мысхак|цемдолин'), lat: 44.7230, lng: 37.7680 },
+        { name: 'Анапа',               rx: cyRx('анап[а-я]*|витязев|благовещенск|гостагаевск'), lat: 44.8949, lng: 37.3162 },
+        { name: 'Туапсе',              rx: cyRx('туапс[а-я]*|джубг|небуг|агой'), lat: 44.1050, lng: 39.0750 },
+        { name: 'Крымский р-н',        rx: cyRx('крымск(?!\\S*\\s+мост)[а-я]*|варениковск|нижнебаканск|троицк'), lat: 44.9300, lng: 37.9900 },
+        { name: 'Абинский р-н',        rx: cyRx('абинск[а-я]*|ахтырск|ахтырк|холмск|мингрельск'), lat: 44.8660, lng: 38.1570 },
+        { name: 'Славянск-на-Кубани',  rx: cyRx('славянск[а-я]*|снк'), lat: 45.2570, lng: 38.1250 },
+        { name: 'Темрюк / Тамань',     rx: cyRx('темрюк[а-я]*|таман[а-я]*|керченск\\S*\\s+мост|крымск\\S*\\s+мост|голубицк'), lat: 45.2750, lng: 37.3850 },
+        { name: 'Ейск',                rx: cyRx('ейск[а-я]*|должанск'), lat: 46.7110, lng: 38.2740 },
+        { name: 'Краснодар',           rx: cyRx('(?:г\\.?|город[ае]?)\\s*краснодар|краснодар(?=$|[^а-я])'), lat: 45.0355, lng: 38.9753 },
+        { name: 'Сочи',                rx: cyRx('сочи|сочинск|адлер|сириус'), lat: 43.5850, lng: 39.7230 },
+        { name: 'Геленджик',           rx: cyRx('геленджик[а-я]*|каб[ав]рдин[а-я]*|дивноморск|пшад'), lat: 44.5620, lng: 38.0770 },
+        { name: 'Северский р-н',       rx: cyRx('ильск[а-я]*|афипск[а-я]*|северск[а-я]*(?!\\s+мост)|черноморск[а-я]*'), lat: 44.8550, lng: 38.5750 },
+        { name: 'Приморско-Ахтарск',   rx: cyRx('приморско[\\s-]*ахтарск[а-я]*'), lat: 46.0450, lng: 38.1750 },
+        { name: 'Тимашевский р-н',     rx: cyRx('тимашевск[а-я]*'), lat: 45.6170, lng: 38.9450 },
+        { name: 'Динской р-н',         rx: cyRx('динск[а-я]*|пластуновск'), lat: 45.2170, lng: 39.2180 }
+      ];
+      function loadIncidentsArchive() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(INCIDENTS_ARCHIVE_KEY) || '[]');
+          if (!Array.isArray(arr)) return [];
+          const cutoff = Date.now() - HISTORY_24H_MS;
+          return arr.filter((x) => x && typeof x.text === 'string' && x.timestampMs >= cutoff).sort((a, b) => b.timestampMs - a.timestampMs).slice(0, INCIDENTS_MAX);
+        } catch (_) { return []; }
+      }
+      function saveIncidentsArchive(list) {
+        try {
+          const cutoff = Date.now() - HISTORY_24H_MS;
+          const trimmed = list.filter((x) => x && x.timestampMs >= cutoff).sort((a, b) => b.timestampMs - a.timestampMs).slice(0, INCIDENTS_MAX);
+          localStorage.setItem(INCIDENTS_ARCHIVE_KEY, JSON.stringify(trimmed));
+          return trimmed;
+        } catch (_) { return list; }
+      }
+      function classifyIncidentCity(text) {
+        const low = String(text || '').toLowerCase().replace(/ё/g, 'е');
+        for (const c of INCIDENT_CITY_MAP) {
+          if (c.rx.test(low)) return c;
+        }
+        return { name: 'Краснодарский край', lat: 45.0355, lng: 38.9753 };
+      }
+      function recordToIncidentsArchive(posts) {
+        if (!Array.isArray(posts) || posts.length === 0) return;
+        const existing = state.incidentsArchive || loadIncidentsArchive();
+        const byKey = new Map(existing.map((it) => [it.key, it]));
+        let added = 0;
+        for (const p of posts) {
+          if (!p || p.isSim || !p.text) continue;
+          const t = String(p.text || '').trim();
+          const low = t.toLowerCase().replace(/ё/g, 'е');
+          const isSummary = INCIDENT_SUMMARY_RX.test(low);
+          const isCombat = !!(RX_EXPLOSION.test(low) || RX_PVO_WORK.test(low) || cyRx('атак[а-я]*\\s+бпла|прил[её]т').test(low));
+          if (!isSummary && !isCombat) continue;
+          // Должно относиться к Кубани/краю/нашим точкам
+          const city = classifyIncidentCity(t);
+          if (city.name === 'Краснодарский край' && !cyRx('краснодарск[а-я]*\\s+кра|кубан[ьиюе]|оперштаб|минобороны').test(low)) continue;
+          const key = (p.id || '') + '|' + Math.floor((p.timestampMs || Date.now()) / 60000) + '|' + low.slice(0, 36);
+          if (byKey.has(key)) continue;
+          const kindTag = RX_EXPLOSION.test(low) ? 'combat' : (RX_PVO_WORK.test(low) ? 'pvo' : 'summary');
+          byKey.set(key, {
+            key,
+            city: city.name,
+            lat: city.lat,
+            lng: city.lng,
+            kind: kindTag,
+            timestampMs: p.timestampMs || Date.now(),
+            source: p.source || (Array.isArray(p.sources) ? p.sources[0] : 'MAX'),
+            text: t.slice(0, 360)
+          });
+          added++;
+        }
+        if (added > 0) {
+          state.incidentsArchive = saveIncidentsArchive(Array.from(byKey.values()));
+        }
+      }
+      function renderIncidentsModal() {
+        const listEl = document.getElementById('incidents-list');
+        const citySel = document.getElementById('incidents-city-filter');
+        const dateSel = document.getElementById('incidents-date-filter');
+        if (!listEl || !citySel || !dateSel) return;
+        const all = (state.incidentsArchive || loadIncidentsArchive()).slice().sort((a, b) => b.timestampMs - a.timestampMs);
+        const cities = Array.from(new Set(all.map((x) => x.city))).sort();
+        const prevCity = citySel.value || 'all';
+        citySel.innerHTML = '<option value="all">Все города и районы</option>' + cities.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        citySel.value = cities.includes(prevCity) ? prevCity : 'all';
+        const fmtDay = (ms) => { const p = mskParts(ms); return `${pad2(p.dd)}.${pad2(p.mm)}`; };
+        const days = Array.from(new Set(all.map((x) => fmtDay(x.timestampMs))));
+        const prevDay = dateSel.value || 'all';
+        dateSel.innerHTML = '<option value="all">Все 6 дней</option>' + days.map((d) => `<option value="${d}">${d}</option>`).join('');
+        dateSel.value = days.includes(prevDay) ? prevDay : 'all';
+        const filtered = all.filter((x) => (citySel.value === 'all' || x.city === citySel.value) && (dateSel.value === 'all' || fmtDay(x.timestampMs) === dateSel.value));
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="feed-empty"><div class="emoji">📋</div><div>Сводок об атаках и последствиях за выбранный период пока нет.</div></div>';
+          return;
+        }
+        const groups = new Map();
+        for (const it of filtered) {
+          if (!groups.has(it.city)) groups.set(it.city, []);
+          groups.get(it.city).push(it);
+        }
+        let htmlOut = '';
+        for (const [city, items] of groups.entries()) {
+          htmlOut += `<div class="incidents-group-title"><span>📍 ${escapeHtml(city)}</span><span>${items.length}</span></div>`;
+          for (const it of items) {
+            const p = mskParts(it.timestampMs);
+            const dtStr = `${pad2(p.dd)}.${pad2(p.mm)} ${pad2(p.hh)}:${pad2(p.mm)} МСК`;
+            const badge = it.kind === 'combat' ? '💥 Взрыв / Атака' : (it.kind === 'pvo' ? '🎯 ПВО / Сбитие' : 'ℹ️ Сводка / Последствия');
+            htmlOut += `<div class="incident-card ${it.kind}">` +
+              `<div class="incident-meta"><span>${badge} · ${dtStr} · ${escapeHtml(it.source)}</span>` +
+              `<button type="button" class="incident-map-btn" data-lat="${it.lat}" data-lng="${it.lng}">На карте</button></div>` +
+              `<div>${escapeHtml(it.text)}</div></div>`;
+          }
+        }
+        listEl.innerHTML = htmlOut;
+        listEl.querySelectorAll('.incident-map-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const lat = parseFloat(btn.dataset.lat), lng = parseFloat(btn.dataset.lng);
+            document.getElementById('incidents-modal').classList.remove('open');
+            if (state.map && Number.isFinite(lat) && Number.isFinite(lng)) state.map.flyTo([lat, lng], 11, { duration: 0.6 });
+          });
+        });
+      }
+      function openIncidentsModal() {
+        renderIncidentsModal();
+        const m = document.getElementById('incidents-modal');
+        if (m) m.classList.add('open');
+      }
+
+      /* ===== ЖИВАЯ СВОДКА «📊 ЧТО СЕЙЧАС ПРОИСХОДИТ» ===== */
+      function renderLiveSummary() {
+        const body = document.getElementById('live-summary-body');
+        if (!body) return;
+        const det = state.districtStatusDetail || {};
+        const nameFor = { krymsk: 'Крымск', abinsk: 'Абинск', novoross: 'Новороссийск' };
+        const txtFor = (d) => {
+          const st = det[d] || { topLevel: 'safe', siren: false };
+          if (st.siren) return `${nameFor[d]}: 🔊 сирена`;
+          switch (st.topLevel) {
+            case 'missile': return `${nameFor[d]}: 🚀 ракетная`;
+            case 'sea_drone': return `${nameFor[d]}: 🚤 БЭК`;
+            case 'fpv': return `${nameFor[d]}: 🕹 FPV`;
+            case 'direct': return `${nameFor[d]}: 🔴 тревога БПЛА`;
+            case 'siren_info': return `${nameFor[d]}: 🔊 сирена (тихо)`;
+            case 'pvo': return `${nameFor[d]}: 🎯 ПВО`;
+            case 'approach': return `${nameFor[d]}: 🟠 подлёт`;
+            case 'distant_sea': return `${nameFor[d]}: 🟡 дальний подход`;
+            case 'advisory': return `${nameFor[d]}: 🟡 опасность`;
+            case 'cooling': return `${nameFor[d]}: недавняя`;
+            default: return `${nameFor[d]}: 🟢 тихо`;
+          }
+        };
+        const line1 = `1) Главные зоны: ${['krymsk', 'abinsk', 'novoross'].map(txtFor).join(' · ')}.`;
+        const activeEvents = (state.renderedEvents || []).filter((e) => e && e.bucket === 'active');
+        const activePlaces = [];
+        const pvoPlaces = [];
+        for (const ev of activeEvents) {
+          if (ev.isPvoWork) {
+            for (const l of (ev.specificLocs || [])) if (!pvoPlaces.includes(l.short)) pvoPlaces.push(l.short);
+          }
+          if (ev.semanticLevel === 'direct' || ev.semanticLevel === 'approach' || ev.semanticLevel === 'fpv' || ev.semanticLevel === 'sea_drone') {
+            for (const l of (ev.specificLocs || [])) if (!activePlaces.includes(l.short)) activePlaces.push(l.short);
+          }
+        }
+        let line2 = '2) По краю и морям: активных векторов движения и работы ПВО сейчас нет.';
+        if (activePlaces.length > 0 || pvoPlaces.length > 0) {
+          const parts = [];
+          if (activePlaces.length > 0) parts.push(`фиксации: ${activePlaces.slice(0, 5).join(', ')}`);
+          if (pvoPlaces.length > 0) parts.push(`ПВО: ${pvoPlaces.slice(0, 4).join(', ')}`);
+          line2 = `2) По краю сейчас — ${parts.join(' · ')}.`;
+        }
+        const combatEvs = (state.renderedEvents || []).filter((e) => e && e.kind === 'threat' && e.semanticLevel !== 'advisory' && e.semanticLevel !== 'krai_general');
+        const lastCombatMs = combatEvs.length > 0 ? Math.max(...combatEvs.map((e) => e.timestampMs || 0)) : 0;
+        const minsAgo = lastCombatMs > 0 ? Math.max(0, Math.round((Date.now() - lastCombatMs) / 60000)) : null;
+        const launchActive = (state.renderedEvents || []).some((e) => e && e.launchActive);
+        const launchTxt = launchActive ? 'Есть активное окно подлёта дальних пусков.' : 'Активных окон дальних пусков нет.';
+        const agoTxt = minsAgo !== null ? `Последняя боевая фиксация: ${minsAgo} мин назад.` : 'Боевых фиксаций в текущем окне нет.';
+        const line3 = `3) ${launchTxt} ${agoTxt}`;
+        body.innerHTML = `<div>${escapeHtml(line1)}</div><div>${escapeHtml(line2)}</div><div>${escapeHtml(line3)}</div>`;
       }
 
       function haversineKm(p1, p2) {
@@ -5717,15 +6091,13 @@
       const RX_KEEP_CALM_ONLY = cyRx('сохраня[а-я]*\\s+спокойств[а-я]*');
       // Шаг 4: Работа ПВО и МОГ / сбития / стрельба (опасность обломков)
       // Важно: голое строчное "мог" — частый глагол ("не мог"), поэтому проверяем регистр МОГ отдельно в classifyAndFilterPostWithReason!
-      const RX_MOG = cyRx('моги|могов|мога[хм]|могами|мобильн[а-я]*\\s+(?:огнев[а-я]*\\s+)?(?:групп[а-я]*|огневы[ех]?)|охот[ау]\\s+на\\s+вас');
-      const RX_MOG_UPPER = /(?:^|[^А-Яа-яA-Za-z0-9])МОГ(?=$|[^А-Яа-яA-Za-z0-9])/;
+      const RX_MOG = cyRx('работают\\s+(?:наши\\s+)?мог[а-я]*|мобильн[а-я]*\\s+огнев[а-я]*');
+      const RX_MOG_UPPER = /(?:^|[^А-Яа-яA-Za-z0-9])работа(?:ет|ют)\s+(?:наши\s+)?МОГ(?=$|[^А-Яа-яA-Za-z0-9])/i;
       const RX_PVO_WORK = cyRx(
-        'работает\\s+пво|работа\\s+пво|пво\\s+работа[а-я]*|активн[оа]?\\s+пво|' +
-        'идет\\s+работа\\s+по|работа\\s+по\\s+бпла|работа\\s+по\\s+цел[а-я]*|' +
-        'наши\\s+(?:ребята\\s+)?работают|ребята\\s+работают|работают\\s+наши|' +
-        'сбити[а-я]*|сбил[иа]?|перехват[а-я]*|отражени[а-я]*|стрелков[а-я]*\\s+оружи[а-я]*|работа[а-я]*\\s+стрелков[а-я]*|огнем\\s+стрелков[а-я]*|пулемет[а-я]*|зушк[а-я]*|' +
-        'стрельб[а-я]*|громк[а-я]*|очень\\s+громко|' +
-        'взрыв[а-я]*\\s+в\\s+небе|хлопк[а-я]*|хлопок|вспышк[а-я]*|-\\s*[1-9]\\d*\\s*ед|минус\\s+один|цель\\s+поражен[а-я]*'
+        'работает\\s+пво|работа\\s+пво|пво\\s+работает|' +
+        'сбити[а-я]*|сбили|сбит[оыа]?|перехват[а-я]*|' +
+        'работают\\s+(?:наши\\s+)?мог[а-я]*|мобильн[а-я]*\\s+огнев[а-я]*|' +
+        'стрелков[а-я]*\\s+оружи[а-я]*|зенитн[а-я]*'
       );
       // Шаг 5: Подлёт / движение группы по курсу
       const RX_TARGETS_GENERIC = cyRx(
@@ -7941,6 +8313,7 @@
           uavProfile,
           isDirect,
           isAlarmWord: !!hasRedAlarmWord,
+          hasPVO: !!isPvoWork,
           isPvoWork,
           isMog,
           hasExplosion,
@@ -8764,7 +9137,7 @@
           if (okCount > 0 && collected.length > 0) {
             recordToHistory24h(collected);
             const merged = deduplicateRawPosts([...state.livePosts, ...collected]);
-            const cutoff = Date.now() - 48 * 3600 * 1000;
+            const cutoff = Date.now() - HISTORY_24H_MS;
             state.livePosts = merged
               .filter((p) => p.timestampMs >= cutoff)
               .sort((a, b) => b.timestampMs - a.timestampMs)
@@ -9534,9 +9907,11 @@
           maxBounds: MAP_MAX_BOUNDS,
           maxBoundsViscosity: 1.0,
           zoomControl: true,
+          attributionControl: false,
           fadeAnimation: false,
           preferCanvas: true
         });
+        if (state.map.attributionControl) { try { state.map.attributionControl.remove(); } catch (_) {} }
         canvasRenderer = L.canvas({ padding: 0.25 });
 
         state.threatLayerGroup = L.layerGroup().addTo(state.map);
@@ -10915,6 +11290,7 @@
               lbl.textContent = 'СПОКОЙНО';
           }
         }
+        renderLiveSummary();
       }
 
       function renderChannelDots() {
@@ -11664,7 +12040,9 @@
         const slider = document.getElementById('tl-slider');
         if (labelEl) {
           const p = mskParts(tl.currentMs || Date.now());
-          labelEl.textContent = `⏪ ПОВТОР: ${pad2(p.hh)}:${pad2(p.mm)} МСК`;
+          labelEl.textContent = tl.rangeHours >= 48
+            ? `⏪ ${pad2(p.dd)}.${pad2(p.mm)} ${pad2(p.hh)}:${pad2(p.mm)} МСК`
+            : `⏪ ПОВТОР: ${pad2(p.hh)}:${pad2(p.mm)} МСК`;
         }
         if (slider && tl.endMs > tl.startMs) {
           const mins = Math.round((tl.currentMs - tl.startMs) / 60000);
@@ -11735,8 +12113,12 @@
         tl.playing = true;
         const btn = document.getElementById('tl-play-btn');
         if (btn) btn.textContent = '⏸';
-        const stepMs = 60 * 1000; // 1 минута карты за кадр
-        const tickMs = tl.speed === 2 ? 220 : 480;
+        const speedTable = {
+          1: [1, 420], 2: [2, 380], 3: [3, 340], 4: [4, 300], 5: [5, 260],
+          6: [8, 260], 7: [12, 260], 8: [18, 250], 9: [25, 240], 10: [35, 230]
+        };
+        const [stepMin, tickMs] = speedTable[tl.speed] || [1, 420];
+        const stepMs = stepMin * 60 * 1000;
         tl.timerId = setInterval(() => {
           tl.currentMs += stepMs;
           if (tl.currentMs >= tl.endMs) {
@@ -11760,14 +12142,41 @@
         });
         document.getElementById('tl-live-btn').addEventListener('click', exitTimelapseToLive);
         document.getElementById('tl-play-btn').addEventListener('click', toggleTimelapsePlay);
+        const tlSpeedSel = document.getElementById('tl-speed-select');
+        if (tlSpeedSel) {
+          tlSpeedSel.addEventListener('change', () => {
+            state.timelapse.speed = Math.max(1, Math.min(10, parseInt(tlSpeedSel.value, 10) || 1));
+            const legacy = document.getElementById('tl-speed-btn');
+            if (legacy) legacy.textContent = state.timelapse.speed + 'x';
+            if (state.timelapse.playing) { stopTimelapseTimer(); toggleTimelapsePlay(); }
+          });
+        }
         document.getElementById('tl-speed-btn').addEventListener('click', (e) => {
-          state.timelapse.speed = state.timelapse.speed === 1 ? 2 : 1;
+          state.timelapse.speed = (state.timelapse.speed % 10) + 1;
           e.currentTarget.textContent = state.timelapse.speed + 'x';
-          if (state.timelapse.playing) {
-            stopTimelapseTimer();
-            toggleTimelapsePlay();
-          }
+          if (tlSpeedSel) tlSpeedSel.value = String(state.timelapse.speed);
+          if (state.timelapse.playing) { stopTimelapseTimer(); toggleTimelapsePlay(); }
         });
+        const btnInc = document.getElementById('btn-incidents-open');
+        if (btnInc) btnInc.addEventListener('click', openIncidentsModal);
+        const btnIncFeed = document.getElementById('btn-incidents-feed');
+        if (btnIncFeed) btnIncFeed.addEventListener('click', openIncidentsModal);
+        const btnIncClose = document.getElementById('btn-incidents-close');
+        if (btnIncClose) btnIncClose.addEventListener('click', () => document.getElementById('incidents-modal').classList.remove('open'));
+        const incModal = document.getElementById('incidents-modal');
+        if (incModal) incModal.addEventListener('click', (e) => { if (e.target.id === 'incidents-modal') incModal.classList.remove('open'); });
+        const incCity = document.getElementById('incidents-city-filter');
+        if (incCity) incCity.addEventListener('change', renderIncidentsModal);
+        const incDate = document.getElementById('incidents-date-filter');
+        if (incDate) incDate.addEventListener('change', renderIncidentsModal);
+        const sumToggle = document.getElementById('btn-live-summary-toggle');
+        if (sumToggle) sumToggle.addEventListener('click', () => {
+          const box = document.getElementById('live-summary-box');
+          if (box) box.classList.toggle('collapsed');
+        });
+        hydrateHistory6dFromDb();
+        renderLiveSummary();
+        setInterval(renderLiveSummary, 30000);
         document.querySelectorAll('.tl-range-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const h = parseInt(btn.dataset.rangeH, 10) || 3;
@@ -12432,5 +12841,20 @@
       }
     })();
   </script>
+  <div class="modal-backdrop" id="incidents-modal" role="dialog" aria-modal="true" aria-labelledby="incidents-modal-title">
+    <div class="modal" style="max-width:560px;max-height:84vh;display:flex;flex-direction:column;">
+      <div class="modal-head">
+        <div class="modal-title" id="incidents-modal-title">📋 Что атаковали (Краснодарский край, 6 дней)</div>
+        <button type="button" class="modal-close" id="btn-incidents-close" title="Закрыть">✕</button>
+      </div>
+      <div class="modal-body" style="overflow-y:auto;">
+        <div class="incidents-toolbar">
+          <select id="incidents-city-filter" class="incidents-select"></select>
+          <select id="incidents-date-filter" class="incidents-select"></select>
+        </div>
+        <div id="incidents-list"></div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
