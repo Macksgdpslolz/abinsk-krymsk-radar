@@ -1,10 +1,10 @@
 {
-  "version": "3.2.1",
-  "versionName": "3.2.1",
+  "version": "3.2.2",
+  "versionName": "3.2.2",
   "nativeVersion": "3.2.1",
-  "liveBuild": 321,
+  "liveBuild": 322,
   "apkUrl": "https://github.com/Macksgdpslolz/abinsk-krymsk-radar/releases/download/v3.2.1/Abinsk-Krymsk-Radar.apk",
   "releaseUrl": "https://github.com/Macksgdpslolz/abinsk-krymsk-radar/releases/tag/v3.2.1",
-  "notes": "• Исправлен приоритет загрузки при установке нового APK поверх старого: старый live_index.html автоматически удаляется и чистится кэш WebView\n• Новое имя приложения: Радар КК (шапка, Android, виджет 4×1 и мини-окно)\n• Все функции v3.0–v3.2 внутри APK: реальные границы 45 районов + 17 станиц, без водяного знака Leaflet, строгое разделение ПВО и сирен, Таймлапс 6 дней (x1–x10), «📋 Атаки по краю», «📊 Сводка сейчас» и детектор VPN\n• Мгновенный запуск за 0.2 сек без зависаний и таймаут 4.5 сек на канал",
-  "updatedAt": "2026-12-30T00:18:37.000Z"
+  "notes": "• Максимальная оптимизация 60 FPS: сжаты полигоны карты, отключены тяжелые тени/анимации и устранены фризы ленты",
+  "updatedAt": "2026-12-30T00:26:26.000Z"
 }
