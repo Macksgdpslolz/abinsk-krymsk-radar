@@ -1564,10 +1564,13 @@
     }
     @media (max-width: 900px) {
       .launch-hud-banner {
-        left: 46px;
+        left: 48px;
         font-size: 9.5px;
-        padding: 4px 8px;
-        max-width: calc(100% - 175px);
+        padding: 5px 8px;
+        max-width: calc(100% - 122px);
+        white-space: normal;
+        line-height: 1.2;
+        text-align: left;
       }
     }
     /* Раскрывающийся блок дублей в карточке */
@@ -2449,20 +2452,21 @@
       width: 100% !important;
       display: grid !important;
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-      gap: 6px !important;
-      padding: 0 8px !important;
+      gap: 4px !important;
+      padding: 0 4px !important;
       box-sizing: border-box !important;
     }
     .status-pill {
       min-width: 0 !important;
       width: 100% !important;
-      height: 32px !important;
-      padding: 5px 6px !important;
+      height: 30px !important;
+      padding: 3px 4px !important;
+      gap: 3px !important;
       border: none !important;
-      border-radius: 12px !important;
+      border-radius: 10px !important;
       background: rgba(16, 185, 129, 0.12) !important;
       color: #d1fae5 !important;
-      font-size: 11px !important;
+      font-size: 9.8px !important;
       font-weight: 600 !important;
       box-shadow: none;
       display: inline-flex !important;
@@ -2482,7 +2486,7 @@
       white-space: nowrap !important;
       display: block !important;
     }
-    .status-pill .dot { flex-shrink: 0 !important; }
+    .status-pill .dot { flex-shrink: 0 !important; width: 6px !important; height: 6px !important; }
     .status-pill.amber, .status-pill.mvsh {
       background: rgba(245, 158, 11, 0.16) !important;
       color: #fde68a !important;
@@ -3472,9 +3476,9 @@
       const USER_POLL_INTERVAL_KEY = 'radar_poll_interval_v1';
       const USER_SOUND_KEY = 'radar_sound_enabled_v1';
       const USER_NOTIF_PREFS_KEY = 'radar_notif_prefs_v1';
-      const APP_VERSION = "3.2.2";
+      const APP_VERSION = "3.2.3";
       const NATIVE_APP_VERSION = "3.2.1";
-      const LIVE_BUILD = 322;
+      const LIVE_BUILD = 323;
       const OTA_DISMISSED_KEY = 'radar_dismissed_ota_version_v1';
       const LIVE_DISMISSED_BUILD_KEY = 'radar_dismissed_live_build_v1';
       const OTA_VERSION_URL = "https://raw.githubusercontent.com/Macksgdpslolz/abinsk-krymsk-radar/main/version.json";
@@ -3977,6 +3981,8 @@
           rx: cyRx('опук[а-я]*|керч(?:ь|и|ью)(?!\s+(?:мост|пролив|п-ов|полуостров))') },
         { id: 'wt_chushka',         district: 'transit', city: null, name: 'Коса Чушка / Порт Кавказ',              short: 'Порт Кавказ',     lat: 45.3400, lng: 36.6700, pushLabel: 'КОСА ЧУШКА / ПОРТ КАВКАЗ',
           rx: cyRx('чушк[а-я]*|порт\s+кавказ') },
+        { id: 'wt_ilich',           district: 'transit', city: null, name: 'п. Ильич (Темрюкский р-н)',             short: 'п. Ильич',        lat: 45.4170, lng: 36.7740, pushLabel: 'П. ИЛЬИЧ (Темрюк)',
+          rx: cyRx('ильич[а-я]*') },
         { id: 'wt_fontalov',        district: 'transit', city: null, name: 'Запорожская / Фонталовская',            short: 'Фонталовская',    lat: 45.2800, lng: 36.8800, pushLabel: 'ФОНТАЛОВСКАЯ',
           rx: cyRx('фонталов[а-я]*|запорожск(?:ая|ой|ую)') },
         { id: 'wt_vyshestebl',      district: 'transit', city: null, name: 'ст. Вышестеблиевская',                  short: 'Вышестеблиевск.', lat: 45.1800, lng: 37.0100, pushLabel: 'ВЫШЕСТЕБЛИЕВСКАЯ',
@@ -6136,7 +6142,8 @@
         'ремень|ремн[яиею]|мастерск[а-я]*|ручной\\s+работ[а-я]*|сделанн[а-я]*\\s+руками|кожан[а-я]*|подар[а-я]*\\s+муж[а-я]*|доставк[а-я]*\\s+по|скидк[а-я]*|промокод[а-я]*|wildberries|ozon|маркетплейс[а-я]*|не\\s+в\\s+подвал[а-я]*|' +
         // Гражданские новости аэропортов и задержек рейсов
         'в\\s+аэропорт[а-я]*|аэропорт[а-я]*\\s+(?:краснодар|сочи|геленджик|анап)[а-я]*|задержива[а-я]*\\s+\\d*\\s*рейс[а-я]*|отменен[а-я]*\\s+рейс[а-я]*|задержк[а-я]*\\s+рейс[а-я]*|план\\s+ков[ее]р|росавиаци[а-я]*|на\\s+запасн[а-я]*\\s+аэродром|прием\\s+и\\s+выпуск\\s+воздушн|' +
-        'сбили\\s+пешеход[а-я]*|наезд\\s+на\\s+пешеход[а-я]*|пешеход[а-я]+|сводка\\s+ударов\\s+по\\s+россии|икра\\s+в|эти\\s+ножи|коттедж[а-я]*\\s+от\\s+застройщик[а-я]*'
+        'сбили\\s+пешеход[а-я]*|наезд\\s+на\\s+пешеход[а-я]*|пешеход[а-я]+|сводка\\s+ударов\\s+по\\s+россии|икра\\s+в|эти\\s+ножи|коттедж[а-я]*\\s+от\\s+застройщик[а-я]*|' +
+        'для\\s+тех\\s*,?\\s*кто\\s+не\\s+понима|кто\\s+не\\s+знает|расшифровк[а-я]*|что\\s+означает|что\\s+такое\\s+(?:пво|мог|гранит|бпла)|пво\\s*[-–—]\\s*(?:это\\s+)?противовоздушн|мог\\s*[-–—]\\s*мобильн|гранит\\s*[-–—]\\s*эвакуац|снк\\s*[-–—]\\s*славянск'
       );
       const RX_AZOV_EXIT_EXC = cyRx('азовск[а-я]+\\s+мор|выход[а-я]*\\s+в\\s+(?:азовск[а-я]*\\s+)?мор|на\\s+юго[\\s-]*восток|на\\s+юг(?=$|[^а-я])|арабатск|сиваш|геническ|сокологорн|кирилловк|бердянск');
       function isHardFilteredNews(normText) {
@@ -6254,7 +6261,7 @@
 
       const RX_SIREN_OFF_NOT_CLEAR = cyRx('отключени[ея]\\s+сирен[а-я]*\\s+не\\s+означает\\s+отбо[яй]|не\\s+означает\\s+отбо[яй]');
       const RX_HARMLESS_SOUND = cyRx('звуки\\s+не\\s+несут\\s+опасност[а-я]*|звуки\\s+угрозы\\s+не\\s+несут|громкие\\s+звуки\\s+не\\s+несут');
-      const RX_FRIENDLY_AIR = cyRx('наши\\s+в\\s+небе|работает\\s+(?:наша\\s+)?авиаци[а-я]*|авиаци[а-я]*\\s+в\\s+небе|вкс\\s+рф');
+      const RX_FRIENDLY_AIR = cyRx('наши\\s+в\\s+небе|в\\s+небе\\s+наш[аие]?\\s+авиаци[а-я]*|наш[аие]?\\s+авиаци[а-я]*|работает\\s+(?:наша\\s+)?авиаци[а-я]*|авиаци[а-я]*\\s+в\\s+небе|наши\\s+самол[её]т[а-я]*|вкс\\s+рф');
       const RX_SWARM = cyRx('(?:от\\s+)?(\\d{2,3})(?:-ти)?\\s*(?:единиц[а-я]*|бпла|бэк)|массированн[а-я]*|большое\\s+количество\\s+бпла|много\\s+летит|несколько\\s+групп');
 
       // Ложный отбой / отрицание ("отбоя нет", "не тихо", "угроза сохраняется", "отключение сирены не означает отбой")
@@ -10939,7 +10946,7 @@
               icon: createThreatIcon(areaLabel, isCooling, true, false, isPrio ? 'direct' : ev.semanticLevel, ev, shouldNoPulse(ev)),
               zIndexOffset: isPrio ? 1080 : (isFpv ? 1050 : ((isCooling || isAdvisory) ? 500 : 850))
             })
-              .bindPopup(buildPopupHtml(areaTitle, ev, `Радиус зоны: ${(radius / 1000).toFixed(1)} км${isPrio ? ' · ПРИОРИТЕТНАЯ ЗОНА' : ''}`), RADAR_POPUP_OPTS)
+              .bindPopup(buildPopupHtml(areaTitle, ev, popupExtra), RADAR_POPUP_OPTS)
               .addTo(areaTargetGrp);
           };
           const showAreaInLayer = (!isPrio && (isCooling || isAdvisory)) ? (mapPrefs.yellowAdvisory !== false) : (mapPrefs.redAlerts !== false);
@@ -12952,9 +12959,9 @@
         // При старте автоматически вычищаем старые записи стоп-фильтра из 24ч-архива Таймлапса
         // (используем classifyAndFilterPost, чтобы НЕ удалить приоритетные «🚀 ДАЛЬНИЕ ПУСКИ»!)
         try {
-          if (!localStorage.getItem('radar_v300_refiltered')) {
+          if (!localStorage.getItem('radar_v323_refiltered')) {
             _postParseCache.clear();
-            localStorage.setItem('radar_v300_refiltered', '1');
+            localStorage.setItem('radar_v323_refiltered', '1');
           }
         } catch (_) {}
         if (Array.isArray(state.history24h) && state.history24h.length > 0) {
