@@ -3121,7 +3121,7 @@
             <span class="legend-item">🎯 ПВО/МОГ (0–25 / 40 мин)</span>
             <span class="legend-item">🔊 Сирена (35 мин)</span>
             <span class="legend-item">🕹 FPV (5 км)</span>
-            <span class="legend-item">🎈 МВШ (60 км/ч)</span>
+            <span class="legend-item">🎈 МВШ / МРШ (60 км/ч)</span>
           </div>
         </div>
 
@@ -3293,7 +3293,7 @@
         <span class="toggle-switch" aria-hidden="true"></span>
       </label>
       <label class="notif-toggle-row">
-        <span>МВШ (шары)<span class="notif-toggle-sub">Маловысотные воздушные шары / метеозонды с БЧ</span></span>
+        <span>МВШ / МРШ (шары)<span class="notif-toggle-sub">Малоразмерные воздушные / разведывательные шары, метеозонды</span></span>
         <input type="checkbox" id="notif-ev-mvsh" checked />
         <span class="toggle-switch" aria-hidden="true"></span>
       </label>
@@ -3396,7 +3396,7 @@
             <td>Локальный радиус <strong>5 км</strong>, подлёт <strong>1–3 мин</strong>. Не выходить на открытые места!</td>
           </tr>
           <tr>
-            <td><strong>🎈 МВШ (воздушный шар)</strong><br><span style="color:var(--text-muted);font-size:10px;">метеозонд / аэростат</span></td>
+            <td><strong>🎈 МВШ / МРШ (воздушный / развед. шар)</strong><br><span style="color:var(--text-muted);font-size:10px;">метеозонд / аэростат</span></td>
             <td class="t-speed" style="color:#fcd34d;">60 км/ч</td>
             <td>Медленный дрейф по ветру (~1 км/мин). Не приближаться к упавшим объектам!</td>
           </tr>
@@ -3476,9 +3476,9 @@
       const USER_POLL_INTERVAL_KEY = 'radar_poll_interval_v1';
       const USER_SOUND_KEY = 'radar_sound_enabled_v1';
       const USER_NOTIF_PREFS_KEY = 'radar_notif_prefs_v1';
-      const APP_VERSION = "3.2.3";
+      const APP_VERSION = "3.2.4";
       const NATIVE_APP_VERSION = "3.2.1";
-      const LIVE_BUILD = 323;
+      const LIVE_BUILD = 324;
       const OTA_DISMISSED_KEY = 'radar_dismissed_ota_version_v1';
       const LIVE_DISMISSED_BUILD_KEY = 'radar_dismissed_live_build_v1';
       const OTA_VERSION_URL = "https://raw.githubusercontent.com/Macksgdpslolz/abinsk-krymsk-radar/main/version.json";
@@ -4863,7 +4863,7 @@
         if (ev.isMvsh) {
           return {
             channelId: 'radar_danger',
-            title: `🎈⚠️ ${exactLoc}: Фиксация МВШ (воздушный шар с БЧ)! Не приближаться к упавшим объектам!`,
+            title: `🎈⚠️ ${exactLoc}: Фиксация МВШ / МРШ (шар / метеозонд)! Не приближаться к упавшим объектам!`,
             body: pushBody,
             extra: { evId: ev.id, lat: center[0], lng: center[1], zoom }
           };
@@ -6143,7 +6143,11 @@
         // Гражданские новости аэропортов и задержек рейсов
         'в\\s+аэропорт[а-я]*|аэропорт[а-я]*\\s+(?:краснодар|сочи|геленджик|анап)[а-я]*|задержива[а-я]*\\s+\\d*\\s*рейс[а-я]*|отменен[а-я]*\\s+рейс[а-я]*|задержк[а-я]*\\s+рейс[а-я]*|план\\s+ков[ее]р|росавиаци[а-я]*|на\\s+запасн[а-я]*\\s+аэродром|прием\\s+и\\s+выпуск\\s+воздушн|' +
         'сбили\\s+пешеход[а-я]*|наезд\\s+на\\s+пешеход[а-я]*|пешеход[а-я]+|сводка\\s+ударов\\s+по\\s+россии|икра\\s+в|эти\\s+ножи|коттедж[а-я]*\\s+от\\s+застройщик[а-я]*|' +
-        'для\\s+тех\\s*,?\\s*кто\\s+не\\s+понима|кто\\s+не\\s+знает|расшифровк[а-я]*|что\\s+означает|что\\s+такое\\s+(?:пво|мог|гранит|бпла)|пво\\s*[-–—]\\s*(?:это\\s+)?противовоздушн|мог\\s*[-–—]\\s*мобильн|гранит\\s*[-–—]\\s*эвакуац|снк\\s*[-–—]\\s*славянск'
+        'для\\s+тех\\s*,?\\s*кто\\s+не\\s+понима|кто\\s+не\\s+знает|расшифровк[а-я]*|что\\s+означает|что\\s+такое\\s+(?:пво|мог|гранит|бпла)|пво\\s*[-–—]\\s*(?:это\\s+)?противовоздушн|мог\\s*[-–—]\\s*мобильн|гранит\\s*[-–—]\\s*эвакуац|снк\\s*[-–—]\\s*славянск|' +
+        'наши\\s+каналы\\s+тревог|с\\s+открытым\\s+поиском|нажимаем\\s+включить\\s+звук|получаем\\s+актуальные\\s+оповещени|распространите\\s+среди\\s+(?:своих\\s+)?близких|вся\\s+информация\\s+получается\\s+из\\s+канала|территориальным\\s+каналам|' +
+        'с\\s+новым\\s+годом|в\\s+новом\\s+году|мирного\\s+неба|спокойных\\s+ночей|меньше\\s+тревог|дорогие\\s+земляки|с\\s+наступающим|с\\s+праздником|' +
+        'поднять\\s+бокал|встречать\\s+праздник|не\\s+думая\\s+об\\s+угроз|светлую\\s+память|наших\\s+защитников|пусть\\s+их\\s+подвиг|' +
+        'надеемся\\s*,?\\s*что\\s+будет\\s+тихо|возможном\\s+срыве|новогодн[а-я]*\\s+ноч[а-я]*\\s+ракетн'
       );
       const RX_AZOV_EXIT_EXC = cyRx('азовск[а-я]+\\s+мор|выход[а-я]*\\s+в\\s+(?:азовск[а-я]*\\s+)?мор|на\\s+юго[\\s-]*восток|на\\s+юг(?=$|[^а-я])|арабатск|сиваш|геническ|сокологорн|кирилловк|бердянск');
       function isHardFilteredNews(normText) {
@@ -8432,7 +8436,7 @@
           2: isFpv ? 'FPV-ДРОН' : 'БПЛА В НЕБЕ',
           3: 'СИРЕНА',
           4: 'ПВО / МОГ',
-          5: isMvsh ? 'МВШ / ШАР' : 'ПОДЛЁТ',
+          5: isMvsh ? 'МВШ / МРШ' : 'ПОДЛЁТ',
           6: 'РЕЖИМ БПЛА',
           7: 'ОТБОЙ'
         };
@@ -10241,7 +10245,7 @@
         } else if (isMvsh) {
           modeCls = ' mvsh';
           coreGlyph = '🎈';
-          finalLabel = labelText ? `МВШ · ${labelText}` : 'МВШ / ШАР';
+          finalLabel = labelText ? `МВШ/МРШ · ${labelText}` : 'МВШ / МРШ';
         } else if (semanticLevel === 'advisory') {
           modeCls = ' advisory';
         } else if (semanticLevel === 'approach') {
@@ -11415,7 +11419,7 @@
               break;
             case 'mvsh':
               pill.classList.add('mvsh');
-              lbl.textContent = `🎈 МВШ${note}`;
+              lbl.textContent = `🎈 МВШ/МРШ${note}`;
               break;
             case 'approach':
               pill.classList.add('orange');
@@ -12959,9 +12963,9 @@
         // При старте автоматически вычищаем старые записи стоп-фильтра из 24ч-архива Таймлапса
         // (используем classifyAndFilterPost, чтобы НЕ удалить приоритетные «🚀 ДАЛЬНИЕ ПУСКИ»!)
         try {
-          if (!localStorage.getItem('radar_v323_refiltered')) {
+          if (!localStorage.getItem('radar_v324_refiltered')) {
             _postParseCache.clear();
-            localStorage.setItem('radar_v323_refiltered', '1');
+            localStorage.setItem('radar_v324_refiltered', '1');
           }
         } catch (_) {}
         if (Array.isArray(state.history24h) && state.history24h.length > 0) {
